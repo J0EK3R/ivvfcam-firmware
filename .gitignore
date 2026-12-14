@@ -1,0 +1,41 @@
+# Binary firmware images and extracts must never enter this repository.
+# Only checksums (see docs/hardware/firmware-versions.md) are allowed.
+*.bin
+*.rbl
+*.elf
+*.img
+*.hex.bin
+*.fls
+
+# Application packages and archives.
+*.apk
+*.xapk
+*.aab
+*.ipa
+
+# Disassembly / decompilation / analysis artefacts (must stay local, never here).
+*.ghidra
+*.gpr
+*.rep
+*.asm
+*.lst
+*.idb
+*.i64
+decompiled/
+decompiled-native/
+ghidra-proj*/
+*-strings.txt
+
+# Captures (raw protocol dumps are kept locally, not in the repo).
+*.pcap
+*.pcapng
+
+# Editor / OS noise.
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+
+# Note: *.hex is intentionally NOT ignored - specs/vectors/*.hex are
+# text golden vectors (annotated hex), not binaries.
