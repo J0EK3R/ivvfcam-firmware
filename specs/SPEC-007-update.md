@@ -18,11 +18,21 @@ Background: [../docs/protocol/80-firmware-update-online.md](../docs/protocol/80-
 - **SPEC-007-R003 (MUST).** The shipped magic MAY be a non-`RBL` leading word
   (observed `20 20 80 0c`); the device MUST normalise it to `RBL\0` before checking,
   and MUST NOT reject a non-`RBL` leading word.
-- **SPEC-007-R004 (`TBD` - needs a decision).** The fixed packager AES-256-CBC
-  **key/IV is not published in this repository**. An implementation that packs or
-  unpacks images needs it; whether to publish it for interoperability is a project
-  decision. Until decided this is a `TBD`. (A firmware that only *consumes* images
-  needs the key the bootloader expects; see R013.)
+- **SPEC-007-R004 (MUST).** The body MUST be encrypted with the **fixed packager
+  AES-256-CBC key/IV** below (the key/IV required for interoperability, so that an
+  image packed by one implementation is accepted by another). The key and IV are
+  the ASCII strings `0123456789ABCDEF0123456789ABCDEF` (32 bytes = AES-256) and
+  `0123456789ABCDEF` (16 bytes):
+
+  | field | bytes (hex) |
+  |---|---|
+  | Key (AES-256) | `30 31 32 33 34 35 36 37 38 39 41 42 43 44 45 46 30 31 32 33 34 35 36 37 38 39 41 42 43 44 45 46` |
+  | IV | `30 31 32 33 34 35 36 37 38 39 41 42 43 44 45 46` |
+  | Mode | AES-256-CBC, PKCS#7 padding |
+
+  See the reproducible crypto test vector in [vectors/ota-image.md](vectors/ota-image.md).
+  (A firmware that only *consumes* images must use the same key the bootloader
+  expects; see R013.)
 
 ## 2. Device-side validation (apply)
 

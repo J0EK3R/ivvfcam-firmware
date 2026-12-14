@@ -41,10 +41,19 @@ normalises the magic back to `RBL\0` before checking.
 - The body is **gzip-compressed** then **AES-256-CBC encrypted** (PKCS#7 padded to
   the 16-byte block). The gzip trailer (CRC-32 + ISIZE) inherently covers the
   decompressed raw image, so a corrupt plaintext is caught at decompression time.
-- **AES key/IV:** the body is encrypted with a **fixed packager key/IV**. The exact
-  key is **not published in this repository** pending a decision; a re-implementation
-  that needs to pack/unpack images requires it. Marked `TBD` in
-  [../../specs/SPEC-007-update.md](../../specs/SPEC-007-update.md).
+- **AES key/IV:** the body is encrypted with a **fixed packager key/IV** that an
+  interoperable implementation must use. The key and IV are the ASCII strings
+  `0123456789ABCDEF0123456789ABCDEF` (32 bytes = AES-256) and `0123456789ABCDEF`
+  (16 bytes):
+
+  | field | bytes (hex) |
+  |---|---|
+  | Key (AES-256) | `30 31 32 33 34 35 36 37 38 39 41 42 43 44 45 46 30 31 32 33 34 35 36 37 38 39 41 42 43 44 45 46` |
+  | IV | `30 31 32 33 34 35 36 37 38 39 41 42 43 44 45 46` |
+
+  Mode is AES-256-CBC. See
+  [../../specs/SPEC-007-update.md](../../specs/SPEC-007-update.md) and the test
+  vector [../../specs/vectors/ota-image.md](../../specs/vectors/ota-image.md).
 
 ## Device-side validation (apply)
 

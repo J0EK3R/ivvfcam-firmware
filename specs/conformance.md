@@ -24,7 +24,9 @@ device on the LAN. Vectors are in [vectors/](vectors/).
 | SPEC-006-R013 | Format (sub 4, twice); poll sub 0; free space returns to full within a few seconds, no reboot. |
 | SPEC-005-R007 (0x13) | Set an IR-LED schedule and read it back; decode per [vectors/ir-led-schedule.md](vectors/ir-led-schedule.md) and assert the on/off times round-trip. |
 | SPEC-007-R011 | Build the update query from the model string; assert `CurrVer` matches [vectors/version-code.md](vectors/version-code.md) for the reported version. |
+| SPEC-007-R004 | Encrypt the plaintext block from [vectors/ota-image.md](vectors/ota-image.md) with the key/IV (AES-256-CBC); assert the ciphertext matches, confirming the packager crypto. |
 | SPEC-007-R005/R007 | Place a stock packaged image at `upk/upd_pk0.bin`; assert it is staged, logged in `UpdateLog.txt`, and applied on reboot; a logged file is skipped. |
+| SPEC-007-R009 | Build the update-trigger payload [vectors/ota-trigger-start.hex](vectors/ota-trigger-start.hex) (class 0x1a sub 3): opcode 0x01 at byte 0, URL at offset 4, 0xcc bytes total. |
 | SPEC-007-R012 | Assert a bad/short image leaves the running application intact. |
 | SPEC-008-R001/R002 | After a password change, connect still authenticates and no discovery response leaks the password. |
 | SPEC-009-R001..R008 | Provision via `wifi.txt`; assert join + persist, "already configured" on re-boot (no loop), identity preserved. |
