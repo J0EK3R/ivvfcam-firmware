@@ -1,0 +1,4 @@
+# iVVFCam ACK record (2TEG type 4) with one complete-frame ACK, 24 bytes.
+# 'SS SS SS SS' = session id. After it: u8 counter=01, 00 00, u8 n=01,
+# then the 8-byte entry: 01 02 00 00 | u16 frame_id (here 1234=0x04d2) | ff ff
+32 54 45 47 04 00 10 00 SS SS SS SS 01 00 00 01 01 02 00 00 d2 04 ff ff

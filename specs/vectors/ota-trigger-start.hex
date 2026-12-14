@@ -1,0 +1,17 @@
+# iVVFCam update-trigger payload (control class 0x1a sub 3), 0xcc=204 bytes.
+# byte0 opcode=0x01 (start; 0x00=status), bytes1..3 reserved=0,
+# URL (NUL-terminated ASCII) at OFFSET 4 (example URL below), rest zero.
+# This is the control payload (record offset 0x1c onward), not the full 2TEG record.
+01 00 00 00 68 74 74 70 3a 2f 2f 31 39 32 2e 30
+2e 32 2e 31 30 3a 38 30 30 30 2f 75 70 64 5f 70
+6b 30 2e 62 69 6e 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00

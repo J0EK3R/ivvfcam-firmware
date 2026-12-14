@@ -1,0 +1,4 @@
+# iVVFCam reboot command (control class 0x50 sub 0, n=0), 28 bytes total.
+# 2TEG type=1, length field 0x14. 'SS SS SS SS' = session id (u32 LE).
+# Sent twice ~200 ms apart.
+32 54 45 47 01 00 14 00 SS SS SS SS 50 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00

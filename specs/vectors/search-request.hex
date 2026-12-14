@@ -1,0 +1,5 @@
+# iVVFCam LAN search request (1TEG command 0x000b), 20 bytes.
+# Sent to 255.255.255.255:10104 (or unicast to the camera:10104).
+# Fields (LE): '1TEG' | u16 cmd=0x000b | u16 plen=12 | u32 1 | u32 0 | u32 0
+31 54 45 47 0b 00 0c 00 01 00 00 00 00 00 00 00
+00 00 00 00
