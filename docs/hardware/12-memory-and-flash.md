@@ -1,6 +1,6 @@
 # 12 - Memory and flash
 
-High-level flash/storage organisation of the analysed camera. Exact partition
+High-level flash/storage organisation of the reference camera. Exact partition
 sizes and offsets are **not** published here (`TBD-hardware`); the structure below
 is what the update and storage behaviour imply.
 

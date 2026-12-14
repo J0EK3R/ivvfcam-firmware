@@ -5,7 +5,7 @@
 | Route | Notes |
 |---|---|
 | SD card (`upk/*.bin`) | the most reliable route; writes a staged image, reboots, bootloader applies. See [../protocol/72-sdcard-firmware-update.md](../protocol/72-sdcard-firmware-update.md). |
-| Online self-download (class 0x1a sub 3) | camera fetches an image over HTTP; **accepted but not acted upon on the analysed build**. See [../protocol/80-firmware-update-online.md](../protocol/80-firmware-update-online.md). |
+| Online self-download (class 0x1a sub 3) | camera fetches an image over HTTP; **accepted but not acted upon on the reference build**. See [../protocol/80-firmware-update-online.md](../protocol/80-firmware-update-online.md). |
 | Chunked session push (0xda95) | network push to a dedicated channel; device-side writer present. See [../protocol/82-chunked-session-push.md](../protocol/82-chunked-session-push.md). |
 | Wired (UART / SoC loader) | the Beken BK7256 has a wired flashing path; the UART pads are **not yet identified** on this board (`TBD-hardware`). |
 

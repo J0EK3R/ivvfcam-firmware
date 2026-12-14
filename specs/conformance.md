@@ -22,6 +22,8 @@ device on the LAN. Vectors are in [vectors/](vectors/).
 | SPEC-006-R004..R008 | List a card with >9 recordings; assert the decoded entry count equals the header `FileCnt`. |
 | SPEC-006-R011/R012 | Download a file in chunks to the list `Size`; assert completion uses the list size, not the RIFF header. |
 | SPEC-006-R013 | Format (sub 4, twice); poll sub 0; free space returns to full within a few seconds, no reboot. |
+| SPEC-005-R007 (0x13) | Set an IR-LED schedule and read it back; decode per [vectors/ir-led-schedule.md](vectors/ir-led-schedule.md) and assert the on/off times round-trip. |
+| SPEC-007-R011 | Build the update query from the model string; assert `CurrVer` matches [vectors/version-code.md](vectors/version-code.md) for the reported version. |
 | SPEC-007-R005/R007 | Place a stock packaged image at `upk/upd_pk0.bin`; assert it is staged, logged in `UpdateLog.txt`, and applied on reboot; a logged file is skipped. |
 | SPEC-007-R012 | Assert a bad/short image leaves the running application intact. |
 | SPEC-008-R001/R002 | After a password change, connect still authenticates and no discovery response leaks the password. |

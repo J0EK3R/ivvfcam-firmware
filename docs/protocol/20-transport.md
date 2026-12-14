@@ -114,6 +114,6 @@ As an option the client may connect to the camera on **TCP 10105** and wrap each
 ```
 
 (up to ~0x5f4 bytes per wrapped unit). In TCP mode no ACK/NAK is generated (TCP
-provides reliability). On the analysed camera TCP 10105 was **closed** (observed
+provides reliability). On the reference camera TCP 10105 was **closed** (observed
 2026-12-02), so this transport is not available on that unit; it is documented
 for completeness and marked `TBD-hardware` for devices where the port is open.

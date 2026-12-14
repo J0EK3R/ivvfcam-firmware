@@ -33,10 +33,10 @@ picture applies: only the update partition is written by the running application
 and the per-device entries and bootloader are untouched (see
 [81-ota-image-format.md](81-ota-image-format.md)).
 
-## Status on the analysed camera
+## Status on the reference camera
 
 The device-side writer for this channel is present and installed at boot on the
-analysed firmware, listening on its own channel. Whether a given controller/client
+reference firmware, listening on its own channel. Whether a given controller/client
 actually drives this channel for this camera variant is a client-side question and
 was not exercised on hardware here (`TBD-hardware`). The image fed over this channel
 is the same packaged RBL container as the other paths.

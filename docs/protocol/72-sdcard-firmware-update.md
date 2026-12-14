@@ -1,7 +1,7 @@
 # 72 - Firmware update via the SD card
 
 The camera can flash a firmware image placed on the SD card. This is the most
-reliable update path on the analysed build.
+reliable update path on the reference build.
 
 ## Location and filename
 

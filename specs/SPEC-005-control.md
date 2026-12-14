@@ -42,7 +42,7 @@ Byte order little-endian; offsets absolute within the record.
 | 0x10 | 1 | peer->dev | 20 bytes | video encode params | - |
 | 0x11 | 1 | peer->dev | 8 bytes | codec lock | - |
 | 0x12 | - | peer->dev | manage-password payload | set manage password | SPEC-008 |
-| 0x13 | 1/2 | both | 40 bytes | IR-LED schedule + IR-cut state | [../docs/protocol/61-control-classes/class-0x13-ir-led.md](../docs/protocol/61-control-classes/class-0x13-ir-led.md) |
+| 0x13 | 1/2 | both | 40 bytes | IR-LED schedule + IR-cut state | [../docs/protocol/61-control-classes/class-0x13-ir-led.md](../docs/protocol/61-control-classes/class-0x13-ir-led.md), vector [vectors/ir-led-schedule.md](vectors/ir-led-schedule.md) |
 | 0x15 | 1/2 | peer->dev | 32 bytes (sub 2) | NTP config / time sync | below |
 | 0x1a | 0/3 | both | see below | device info / update trigger | SPEC-007 |
 | 0x22 | - | peer->dev | sleep payload | sleep request | SPEC-008 |

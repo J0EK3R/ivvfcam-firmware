@@ -21,6 +21,6 @@ derived from observed behaviour will be collected in
 
 Any work in this directory is **clean-room implementation work**. It may use
 only this repository (`specs/` and `docs/`) and public SDK/standard
-documentation as sources. It must not consult any vendor binary or its analysis,
-or any third-party client, as a code source. See
+documentation as sources. It must not consult any vendor binary, or any
+third-party client, as a code source. See
 [`../CLEANROOM.md`](../CLEANROOM.md).

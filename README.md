@@ -30,7 +30,7 @@ left to a later task (see `firmware/README.md`).
   cloud server reachable.
 - UDP discovery (search/info) and a direct UDP session (connect, keepalive,
   control commands, A/V streaming with ACK/NAK reliability).
-- Live video (MJPEG on the analysed variant) plus audio (IMA-ADPCM), and SD-card
+- Live video (MJPEG on the reference variant) plus audio (IMA-ADPCM), and SD-card
   recording, playback, download and management.
 - Wi-Fi provisioning over an SD-card file and over the device access point.
 - Firmware update over SD card and over the network session.

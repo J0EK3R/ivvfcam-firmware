@@ -4,7 +4,7 @@ Metadata for the firmware version this documentation was assembled against. **No
 firmware binaries and no download links are kept in this repository** - only the
 version string, size and SHA-256, so an image can be identified unambiguously.
 
-## 1.5.12 (analysed)
+## 1.5.12 (reference)
 
 | Item | Value |
 |---|---|

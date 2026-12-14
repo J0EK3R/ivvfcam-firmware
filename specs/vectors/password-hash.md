@@ -15,14 +15,19 @@ JSHash:  h = 0x4E67C6A7
 The 48-bit value is printed as lowercase hex with no leading zeros, prefixed by a
 tab (0x09).
 
-## Values (recomputed independently)
+## Values
 
-| password | hashed string | 16-byte field (hex) |
-|---|---|---|
-| `8888` | `\t9e8040834b3a` | `09 39 65 38 30 34 30 38 33 34 62 33 61 00 00 00` |
-| (empty) | `\t0` | `09 30 00 00 00 00 00 00 00 00 00 00 00 00 00 00` |
-| `admin` | `\t355762e276c5` | `09 33 35 35 37 36 32 65 32 37 36 63 35 00 00 00` |
-| `123456` | `\t9dd9ecfba905` | `09 39 64 64 39 65 63 66 62 61 39 30 35 00 00 00` |
+The three non-empty rows were recomputed independently from the formula above. The
+**empty password is a device special case**: the device sends `\t0`, which is **not**
+the formula output - the formula for an empty input would give `\t4e67c6a7`
+(`RSHash("") = 0`, `JSHash("") = 0x4E67C6A7`).
+
+| password | hashed string | 16-byte field (hex) | source |
+|---|---|---|---|
+| `8888` | `\t9e8040834b3a` | `09 39 65 38 30 34 30 38 33 34 62 33 61 00 00 00` | formula |
+| (empty) | `\t0` | `09 30 00 00 00 00 00 00 00 00 00 00 00 00 00 00` | device special case |
+| `admin` | `\t355762e276c5` | `09 33 35 35 37 36 32 65 32 37 36 63 35 00 00 00` | formula |
+| `123456` | `\t9dd9ecfba905` | `09 39 64 64 39 65 63 66 62 61 39 30 35 00 00 00` | formula |
 
 Plain form of `8888` (for comparison): `38 38 38 38 00 ... 00` (16 bytes).
 

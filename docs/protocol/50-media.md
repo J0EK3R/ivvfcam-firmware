@@ -53,11 +53,11 @@ Fragment-0 frame header (16 bytes):
 For fragment index > 0 the chunk data starts at 0x18 (no frame header).
 Maximum 2048 fragments per frame.
 
-**MJPEG payload (analysed variant):** the reassembled frame is a JPEG
+**MJPEG payload (reference variant):** the reassembled frame is a JPEG
 (`FF D8 ... FF D9`) followed by a 5-byte trailer (1 pad byte + `u32` little-endian
 JPEG length); strip the trailer before decoding. Observed frames: baseline JPEG
 640x480. For an H.264 variant the payload would instead be H.264 Annex-B
-(`00 00 00 01`, SPS/PPS before an IDR); the analysed camera does not use H.265.
+(`00 00 00 01`, SPS/PPS before an IDR); the reference camera does not use H.265.
 
 ### Audio (subtype 1/2)
 
@@ -77,7 +77,7 @@ Audio is **IMA-ADPCM** in 516-byte blocks (a 4-byte IMA header + 512 bytes =
 - Reassemble video by frame id and fragment index per
   [20-transport.md](20-transport.md); frame 0's 16-byte header is extra, not part
   of the chunk length.
-- ACK completed frames (type 4). On a loss-free LAN the analysed camera streamed
+- ACK completed frames (type 4). On a loss-free LAN the reference camera streamed
   at the same rate with and without ACKs for ~20 s (observed 2026-12-02), but a
   client should ACK like a normal receiver; behaviour under packet loss
   (NAK/retransmit timing) is `TBD-hardware`.

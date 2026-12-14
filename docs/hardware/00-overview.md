@@ -1,10 +1,10 @@
 # 00 - Hardware overview
 
-The iVVFCam is a small battery-powered 2.4 GHz Wi-Fi camera. The analysed unit is
+The iVVFCam is a small battery-powered 2.4 GHz Wi-Fi camera. The reference unit is
 a "mini" cube/bullet form factor with a built-in LiPo battery, a micro-USB port
 for charging/power, a microSD slot for recordings, a single fixed-focus lens, an
 electret microphone, a status LED and an IR-cut / IR-LED night-vision assembly.
-There is no speaker on the analysed unit (two-way audio is not used on it).
+There is no speaker on the reference unit (two-way audio is not used on it).
 
 ## Block diagram
 
@@ -31,7 +31,7 @@ and a model string beginning with the firmware version (see
 family members may use H.264 instead of MJPEG and Opus instead of IMA-ADPCM, or
 expose an HTTP-CGI interface; those are noted as variants where relevant.
 
-## Analysed firmware
+## Reference firmware
 
 - Firmware version: **1.5.12** (see
   [firmware-versions.md](firmware-versions.md) for size and SHA-256).

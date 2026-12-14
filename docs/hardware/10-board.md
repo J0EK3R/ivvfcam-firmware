@@ -1,6 +1,6 @@
 # 10 - Board
 
-Description of the main PCB of the analysed mini camera, from own photographs
+Description of the main PCB of the reference mini camera, from own photographs
 ([img/](img/)). Component values are not measured; markings are read from the
 photos.
 

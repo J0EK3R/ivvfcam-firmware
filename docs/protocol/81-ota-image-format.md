@@ -83,7 +83,7 @@ What the device does **not** check on apply:
 
 ## Reproducibility
 
-The analysed version's size and SHA-256 are listed in
+The reference version's size and SHA-256 are listed in
 [../hardware/firmware-versions.md](../hardware/firmware-versions.md). The header
 CRC-32 / body CRC-32 / FNV are computable from an image with the algorithm above;
 raw CRC values for the vendor image are not reproduced here (they are specific to

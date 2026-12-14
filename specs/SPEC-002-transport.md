@@ -73,7 +73,7 @@ Entry: complete-frame `01 02 00 00 | u16 frame_id | ff ff`; NAK
   `"3TEG" | u32 0x105 | u32 length | u32 session | u32 server-id-2 | <2TEG>`
   (<= ~0x5f4 bytes per unit); in TCP mode ACK/NAK MUST NOT be generated.
 - **SPEC-002-R013 (`TBD-hardware`).** Whether TCP 10105 is offered is unit/variant
-  dependent (closed on the analysed unit).
+  dependent (closed on the reference unit).
 
 ## 5. Limits
 

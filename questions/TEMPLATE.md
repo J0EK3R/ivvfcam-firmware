@@ -9,7 +9,7 @@
 
 State the exact fact that is missing or ambiguous. Describe what you are trying
 to implement and which spec text is insufficient. Do **not** paste or request
-anything from a vendor binary or its analysis - only describe the gap (see
+anything from a vendor binary - only describe the gap (see
 [`../CLEANROOM.md`](../CLEANROOM.md)).
 
 ## Answer

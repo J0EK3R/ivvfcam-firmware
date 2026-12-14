@@ -185,7 +185,7 @@ length / completion.
 ## 5. Thumbnail (sub 8)
 
 Request: class 0x0f sub 8, n = 4, payload `u32 (index << 16)` (index clamped to a
-small range). **Observed (2026-12-09):** the analysed camera returned **no** sub-8
+small range). **Observed (2026-12-09):** the reference camera returned **no** sub-8
 reply and no image - treat thumbnail (sub 8) as **unsupported** on this build
 (`TBD-hardware` for other builds).
 

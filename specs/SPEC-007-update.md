@@ -30,7 +30,7 @@ Background: [../docs/protocol/80-firmware-update-online.md](../docs/protocol/80-
   package signature/header type (reject unknown), normalise the magic, verify the
   header-CRC32, check the image length and that it fits the update partition, verify
   the body-CRC32, then stage the body in the update/download partition and reboot.
-- **SPEC-007-R006 (MUST NOT).** The device as analysed does **not** perform a
+- **SPEC-007-R006 (MUST NOT).** The device as reference does **not** perform a
   signature/public-key check, an FNV recomputation, or a model/version/downgrade
   check on apply. A hardened iVVFCam firmware **SHOULD** add an authenticity check
   (signature) - see R014.
@@ -48,7 +48,7 @@ Background: [../docs/protocol/80-firmware-update-online.md](../docs/protocol/80-
 - **SPEC-007-R009 (MAY).** Online self-download: control class 0x1a sub 3 carries a
   0xcc-byte payload (`u8 opcode` [0x01 start / 0x00 status], 3 reserved, `char
   URL[0x98]` at offset 4, zero pad) telling the device to fetch an image over HTTP.
-  On the analysed build this is accepted but not acted upon; an iVVFCam firmware MAY
+  On the reference build this is accepted but not acted upon; an iVVFCam firmware MAY
   implement it. Vector [vectors/ota-trigger-start.hex](vectors/ota-trigger-start.hex).
 - **SPEC-007-R010 (MAY).** Chunked session push: a dedicated channel accepts
   messages `{u16 magic 0xda95, u16 sub, u32 body_len, body}` with sub 0xdaa5 start /
@@ -57,7 +57,9 @@ Background: [../docs/protocol/80-firmware-update-online.md](../docs/protocol/80-
   `GET /upk/queryUpgrade?...` / `GET /upk/download?...` with `Host:` set to the
   server IP and the `User-Agent` wire constant `iWFCam App` (see
   [../docs/protocol/80-firmware-update-online.md](../docs/protocol/80-firmware-update-online.md)).
-  The "only upgrade" version gate is enforced server-side, not on the device.
+  The `CurrVer` value is derived from the model-string version (vector
+  [vectors/version-code.md](vectors/version-code.md)). The "only upgrade" version
+  gate is enforced server-side, not on the device.
 
 ## 4. Recovery
 

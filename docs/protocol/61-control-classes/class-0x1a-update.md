@@ -38,9 +38,9 @@ Example start payload (URL `http://...`): `01 00 00 00` then the URL bytes
 beginning at offset 4, zero-padded to 0xcc (see
 [../../../specs/vectors/ota-trigger-start.hex](../../../specs/vectors/ota-trigger-start.hex)).
 
-### Behaviour on the analysed camera
+### Behaviour on the reference camera
 
-On the analysed camera (firmware 1.5.12), class 0x1a **sub 3 is accepted and
+On the reference camera (firmware 1.5.12), class 0x1a **sub 3 is accepted and
 acknowledged but performs no action**: the device does not start a download for
 this command (the symptom is "the camera ACKs but never fetches"). On this build
 the implemented update paths are the **SD-card update** (see

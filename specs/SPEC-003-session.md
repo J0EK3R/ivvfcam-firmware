@@ -53,7 +53,9 @@ Byte order little-endian unless marked **BE**.
 - **SPEC-003-R005 (MUST).** The device MUST accept **both** password forms: plain
   (NUL-padded) and hashed (`\t` + lowercase hex). The hash is defined in
   [../docs/protocol/40-authentication.md](../docs/protocol/40-authentication.md);
-  vectors in [vectors/password-hash.md](vectors/password-hash.md).
+  vectors in [vectors/password-hash.md](vectors/password-hash.md). **Special case:**
+  the empty password is encoded as the literal `\t0`, **not** by the hash formula
+  (the formula for an empty input would give `\t4e67c6a7`).
 - **SPEC-003-R006 (MUST).** The device MUST support up to **8** concurrent sessions
   (ids 1..8); when none are free it MUST return result 2.
 - **SPEC-003-R007 (MUST).** On result 0 the device MUST include a fresh session id

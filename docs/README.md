@@ -42,14 +42,14 @@ The control classes covered in detail under `61/`:
 
 | # | Page | Scope |
 |---|---|---|
-| 00 | [hardware/00-overview.md](hardware/00-overview.md) | Product, variants, block diagram, analysed version |
+| 00 | [hardware/00-overview.md](hardware/00-overview.md) | Product, variants, block diagram, reference version |
 | 10 | [hardware/10-board.md](hardware/10-board.md) | PCB description, components, connectors, photos |
 | 11 | [hardware/11-soc-bk7256.md](hardware/11-soc-bk7256.md) | SoC facts, core, boot flow, SDK generation |
 | 12 | [hardware/12-memory-and-flash.md](hardware/12-memory-and-flash.md) | Flash layout, partitions, persistent storage |
 | 15 | [hardware/15-sdcard-hardware.md](hardware/15-sdcard-hardware.md) | SD interface, supported cards, observed behaviour |
 | 17 | [hardware/17-debug-and-flashing.md](hardware/17-debug-and-flashing.md) | Flash routes, recovery, debug pads |
 | 20 | [hardware/20-hardware-test-results.md](hardware/20-hardware-test-results.md) | Observed behaviour on the real camera |
-| - | [hardware/firmware-versions.md](hardware/firmware-versions.md) | Analysed firmware version metadata and hashes |
+| - | [hardware/firmware-versions.md](hardware/firmware-versions.md) | Reference firmware version metadata and hashes |
 
 Hardware docs 13 (sensor/ISP), 14 (audio) and 16 (Wi-Fi/power) are planned for a
 later phase (they need a deeper teardown and measurements).

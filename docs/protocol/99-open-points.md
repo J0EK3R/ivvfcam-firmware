@@ -15,7 +15,7 @@ on a real camera on the LAN unless a destructive step is noted.
 
 ## Transport / connection
 
-- **TCP 10105 (`3TEG`):** closed on the analysed unit; open on others?
+- **TCP 10105 (`3TEG`):** closed on the reference unit; open on others?
   *Verify:* port probe + capture whether a client upgrades to TCP.
 - **Password form accepted:** both plain and hashed are documented as accepted;
   confirm which the firmware accepts on a given unit. *Verify:* one connect each.
@@ -29,7 +29,7 @@ on a real camera on the LAN unless a destructive step is noted.
   did not depend on ACKs for ~20 s; loss behaviour untested. *Verify:* induce loss.
 - **I-frame request record:** 28-byte layout not decoded (H.264 variants).
 - **Sub-stream (channel != 0):** whether a second stream exists.
-- **H.264 / Opus variants:** the analysed unit is MJPEG + IMA-ADPCM; other family
+- **H.264 / Opus variants:** the reference unit is MJPEG + IMA-ADPCM; other family
   members may use H.264 / Opus. *Verify:* read media params on such a unit.
 
 ## Control classes / SD card
@@ -39,7 +39,7 @@ on a real camera on the LAN unless a destructive step is noted.
   *Verify:* set a partial schedule in a client, then read it back.
 - **SD status sentinels `-1/-2/-3`:** not observed (no-card read as `0/0`, quick
   format too fast). *Verify:* read with no card / an unformatted card.
-- **Thumbnail (class 0x0f sub 8):** returned nothing on the analysed unit; treat as
+- **Thumbnail (class 0x0f sub 8):** returned nothing on the reference unit; treat as
   unsupported there. *Verify:* on another unit.
 - **Download resume semantics** (class 0x0f sub 6/7): confirm the `param`/offset
   resume rules over a full file.
@@ -47,7 +47,7 @@ on a real camera on the LAN unless a destructive step is noted.
 ## Update
 
 - **Online self-download trigger (class 0x1a sub 3):** accepted but not acted upon
-  on the analysed build. *Verify:* on other builds whether sub 3 starts a fetch.
+  on the reference build. *Verify:* on other builds whether sub 3 starts a fetch.
 - **Chunked session-push (0xda95):** device-side writer present; whether a client
   drives it for this variant is unknown.
 - **SD custom-image boot / bootloader AES key:** whether a self-packaged image

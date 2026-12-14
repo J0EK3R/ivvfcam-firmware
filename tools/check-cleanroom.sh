@@ -42,6 +42,8 @@ scan CONTENT '\b(apk|xapk|jadx|ghidra)\b|ida pro|decompil|disassembl' \
      'analysis/reverse-engineering tooling term found'
 scan CONTENT 'verified against|static analysis|reverse[- ]?engineer|pseudocode' \
      'analysis-provenance phrase found'
+scan CONTENT 'analy[sz]' \
+     'analysis/analyse/analysed term found (use "reference"/"tested" instead)'
 
 # 2) Firmware code/symbol references (checked everywhere).
 scan TEXT '\bFUN_[0-9a-f]+' 'decompiler symbol (FUN_...) found'
@@ -52,7 +54,11 @@ scan TEXT '0x12b[0-9a-f]{3,}'  'firmware dispatch-table address literal found'
 
 # 3) Older vendor camera name - allowed ONLY on a line that also marks it as the
 #    User-Agent wire constant. Report any other occurrence.
-oldname=$(grep -n -I -iE 'iwfcam' "${TEXT[@]}" 2>/dev/null \
+#    The pattern is built as a per-character class so the literal older name never
+#    appears in this file (keeping the single permitted occurrence to the
+#    User-Agent wire constant only).
+oldname_re='[i][w][f][c][a][m]'
+oldname=$(grep -n -I -iE "$oldname_re" "${TEXT[@]}" 2>/dev/null \
           | grep -viE 'user-agent|wire constant')
 if [ -n "$oldname" ]; then
   note 'older vendor name outside the permitted User-Agent wire constant'

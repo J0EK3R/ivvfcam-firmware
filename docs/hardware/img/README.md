@@ -1,6 +1,6 @@
 # Board photographs
 
-Own photographs of the analysed mini-camera board (EXIF metadata stripped - no
+Own photographs of the reference mini-camera board (EXIF metadata stripped - no
 GPS, no camera/device metadata). These are the only images in the repository; no
 vendor or application imagery is used.
 

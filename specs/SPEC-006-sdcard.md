@@ -91,7 +91,7 @@ Byte order little-endian; offsets within the control payload.
 ## 7. Thumbnail (sub 8)
 
 - **SPEC-006-R014 (`TBD-hardware`).** Thumbnail (sub 8, n = 4, payload
-  `u32 (index<<16)`) returned nothing on the analysed unit; treat as optional and
+  `u32 (index<<16)`) returned nothing on the reference unit; treat as optional and
   report "unsupported" where not implemented.
 
 ## 8. Storage facts

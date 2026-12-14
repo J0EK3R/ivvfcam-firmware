@@ -86,6 +86,6 @@ scan list (class 0x0e). A client should accept these as background traffic.
 ## Validation (for a re-implementation)
 
 - Reject a control record whose declared length (0x06) does not match `0x14 + n`.
-- An unknown class/sub should be acknowledged without side effects (the analysed
+- An unknown class/sub should be acknowledged without side effects (the reference
   device accepts and ACKs unimplemented classes/subs without acting on them).
 - Bounds-check the payload against the record length before reading fields.

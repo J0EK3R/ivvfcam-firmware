@@ -14,7 +14,7 @@ little-endian; offsets absolute within the `2TEG` type-3 record.
   resolution, frame rate and codec identifiers, then stream frames.
 - **SPEC-004-R003 (MUST).** The device MUST support talk-channel control on class
   0x01 (sub 0/1) if it has an audio-out path; a unit without a speaker MAY reject
-  it. (The analysed unit has no speaker.)
+  it. (The reference unit has no speaker.)
 
 ## 2. A/V fragment (type 3)
 
@@ -61,7 +61,7 @@ Fragment-0 frame header: `u32 frame length` (incl. trailer), `u32 fragment count
 
 | profile | video | audio | notes |
 |---|---|---|---|
-| analysed unit | MJPEG 640x480, nominal 20 fps | IMA-ADPCM 8 kHz/16-bit/mono | resolution writes ignored |
+| reference unit | MJPEG 640x480, nominal 20 fps | IMA-ADPCM 8 kHz/16-bit/mono | resolution writes ignored |
 | H.264 variant | H.264 Annex-B | IMA-ADPCM or Opus | `TBD-hardware` |
 
 - **SPEC-004-R008 (MUST).** The device MUST declare its actual codec and resolution

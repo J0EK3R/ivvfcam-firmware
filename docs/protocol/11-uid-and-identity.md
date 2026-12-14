@@ -17,7 +17,7 @@ Common accepted forms:
 Very short strings (fewer than ~10 characters) are not valid UIDs.
 
 Several short device-family prefixes select the "mini" camera family that uses
-its own access point at `192.168.10.1` for provisioning. The analysed camera
+its own access point at `192.168.10.1` for provisioning. The reference camera
 belongs to this mini family.
 
 **Observed (2026-12-02):** a real camera reported a UID of the form
@@ -27,7 +27,7 @@ middle field of the UID.
 ## Device-type code
 
 The device-info response (UDP 17900, see [10-discovery.md](10-discovery.md))
-carries a **device-type byte** at payload offset 0x0a. The analysed camera
+carries a **device-type byte** at payload offset 0x0a. The reference camera
 reports device type **0x88** (a battery mini-camera variant).
 
 The live-session media-parameters response reports a richer device-type value
@@ -50,7 +50,7 @@ Field-budget consequence: because the on-wire slot is 16 bytes and the responder
 appends a comma and a terminator, the model text itself must be at most 14 bytes
 (`len(model) + 1 comma + 1 terminator <= 16`).
 
-**Observed (2026-12-02):** the analysed camera's model string began with firmware
+**Observed (2026-12-02):** the reference camera's model string began with firmware
 version `1.5.12`. The online-update version encoding derived from it is
 documented in [80-firmware-update-online.md](80-firmware-update-online.md).
 

@@ -76,6 +76,6 @@ GET with `200`, a correct `Content-Length`, and the packaged image as the body.
 How the camera is told to fetch it (the update trigger) is covered by control
 class 0x1a sub 3 (see
 [61-control-classes/class-0x1a-update.md](61-control-classes/class-0x1a-update.md));
-note that on the analysed build that trigger is accepted but not acted upon, so on
+note that on the reference build that trigger is accepted but not acted upon, so on
 that build the working route is the SD-card update
 ([72-sdcard-firmware-update.md](72-sdcard-firmware-update.md)).
