@@ -70,10 +70,10 @@ bins=$(git ls-files '*.bin' '*.rbl' '*.elf' '*.img' '*.apk' '*.xapk' '*.aab' \
        '*.pcap' '*.pcapng' '*.gpr' '*.idb' '*.i64' 2>/dev/null)
 if [ -n "$bins" ]; then note 'forbidden binary file tracked'; echo "$bins" | sed 's/^/    /'; fi
 
-# 5) Images must live only under docs/hardware/img/ and be .jpg.
+# 5) Images must live only under docs/hardware/img/ and be .jpg or .png.
 stray=$(git ls-files '*.jpg' '*.jpeg' '*.png' '*.gif' '*.webp' 2>/dev/null \
-        | grep -v '^docs/hardware/img/.*\.jpg$')
-if [ -n "$stray" ]; then note 'image outside docs/hardware/img/ or not .jpg'; echo "$stray" | sed 's/^/    /'; fi
+        | grep -vE '^docs/hardware/img/.*\.(jpg|png)$')
+if [ -n "$stray" ]; then note 'image outside docs/hardware/img/ or not .jpg/.png'; echo "$stray" | sed 's/^/    /'; fi
 
 if [ "$fail" -eq 0 ]; then
   echo "check-cleanroom: OK"

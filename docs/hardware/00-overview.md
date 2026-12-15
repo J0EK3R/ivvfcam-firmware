@@ -39,7 +39,7 @@ expose an HTTP-CGI interface; those are noted as variants where relevant.
 
 ## Photos
 
-![Reference board, top-down view](img/board-top.jpg)
+![Reference board, top-down view](img/board-top.png)
 
 *Top-down view of the reference board (full component annotations in
 [10-board.md](10-board.md)).*
