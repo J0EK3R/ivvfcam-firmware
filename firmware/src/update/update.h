@@ -1,0 +1,13 @@
+/*
+ * update.h - public interface of the update module (placeholder).
+ *
+ * Realises SPEC-007 (R001-R014).
+ * Declarations are TBD; this skeleton contains no logic.
+ * no SDK includes allowed; only `platform/` may include SDK headers, so this module stays host-testable.
+ */
+#ifndef IVV_UPDATE_H
+#define IVV_UPDATE_H
+
+/* TBD: declarations follow once the stage that needs them is started. */
+
+#endif /* IVV_UPDATE_H */

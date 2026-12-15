@@ -1,0 +1,15 @@
+# sdk.lock - pinned external SDK and toolchain coordinates.
+#
+# EVERY value below is an UNVERIFIED PLACEHOLDER (TBD). The first developer step
+# is to confirm them from PUBLIC Beken documentation only, then replace TBD.
+# The SDK is checked out OUTSIDE this repository (never vendored here).
+
+sdk_name        = Beken Armino SDK            # TBD: confirm exact public name
+sdk_target      = bk7256                      # TBD: confirm target identifier
+sdk_repo_url    = TBD                         # TBD-unverified: public repository URL
+sdk_tag_or_sha  = TBD                         # TBD-unverified: pinned tag or commit
+sdk_checkout    = ~/sdk/armino-<tag>/         # local path outside the repo
+toolchain       = RISC-V bare-metal GCC       # TBD-unverified: package name
+toolchain_ver   = TBD                         # TBD-unverified: version required by SDK
+toolchain_dir   = ~/toolchains/<name>-<version>/
+host_os         = Linux (Debian/Ubuntu-like)  # TBD: confirm SDK host support
