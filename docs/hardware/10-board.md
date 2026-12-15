@@ -31,11 +31,21 @@ below the lens; the battery sits behind/under the board in the housing.
 
 ## Photos (see [img/README.md](img/README.md))
 
-- `img/board-top.jpg` - top-down overview (lens, SoC, micro-USB, mic, FPC
-  connector, battery, antenna, IR-cut wiring).
-- `img/board-angled-1.jpg`, `img/board-angled-2.jpg` - angled views showing the
-  board, battery and the front-housing IR-cut/lens assembly.
-- `img/soc-closeup.jpg` - macro of the SoC marking.
+![Top-down view of the main PCB: central lens holder, Beken BK7256 SoC below the lens, micro-USB connector, electret microphone, crystal, the unused flat-flex connector, the microSD slot area, the LiPo battery, the wire antenna and the red/black IR-cut/IR-LED wiring (silkscreen "ACRO")](img/board-top.jpg)
+
+*Top-down overview of the main board.*
+
+![Angled view of the board with the battery and the front-housing lens / IR-cut assembly](img/board-angled-1.jpg)
+
+*Angled view showing the board, battery and the front-housing lens / IR-cut assembly.*
+
+![Second angled view from the other side, showing the board edge, battery and the cylindrical IR-cut/lens assembly](img/board-angled-2.jpg)
+
+*Second angled view from the other side.*
+
+![Macro of the SoC marking: BEKEN logo, BK7256..., second line CU320KFC plus lot/date code](img/soc-closeup.jpg)
+
+*Macro of the SoC marking (also shown in [11-soc-bk7256.md](11-soc-bk7256.md)).*
 
 ## Open items
 
