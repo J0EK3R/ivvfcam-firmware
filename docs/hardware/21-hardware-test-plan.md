@@ -37,6 +37,11 @@ items - a 3.3 V USB-UART adapter and basic tools to open the housing.
 Run the safe items first. T1's custom step requires explicit go-ahead and a
 wired console attached.
 
+For the wired items (T1/T2), a concrete ordered bench procedure - open the
+housing, find the UART pads, take a private full flash backup, rehearse the stock
+re-flash, then attempt a first custom image, with a recovery path - is in the
+stage-1 bring-up runbook [22-stage1-bringup.md](22-stage1-bringup.md).
+
 ---
 
 ## T1 - Does a self-packaged RBL image with the public default key boot?

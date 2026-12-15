@@ -50,6 +50,7 @@ The control classes covered in detail under `61/`:
 | 17 | [hardware/17-debug-and-flashing.md](hardware/17-debug-and-flashing.md) | Flash routes, recovery, debug pads |
 | 20 | [hardware/20-hardware-test-results.md](hardware/20-hardware-test-results.md) | Observed behaviour on the real camera |
 | 21 | [hardware/21-hardware-test-plan.md](hardware/21-hardware-test-plan.md) | Prioritized tests to close the TBD-hardware gaps |
+| 22 | [hardware/22-stage1-bringup.md](hardware/22-stage1-bringup.md) | Step-by-step stage-1 bring-up / safety runbook (UART, backup, first flash) |
 | - | [hardware/firmware-versions.md](hardware/firmware-versions.md) | Reference firmware version metadata and hashes |
 
 Hardware docs 13 (sensor/ISP), 14 (audio) and 16 (Wi-Fi/power) are planned for a

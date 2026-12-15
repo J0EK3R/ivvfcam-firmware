@@ -30,6 +30,11 @@ ghidra-proj*/
 *.pcap
 *.pcapng
 
+# Local working output: flash backups, staged images, bring-up logs.
+# A full stock flash backup is private and must never be committed.
+out/
+backups/
+
 # Editor / OS noise.
 .DS_Store
 *.swp
