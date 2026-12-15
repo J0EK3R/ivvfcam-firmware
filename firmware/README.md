@@ -8,7 +8,7 @@ placeholder build files only. No protocol logic is implemented yet.**
 
 > **Implemented ONLY from `specs/` (and `docs/`), never from the original.**
 > Allowed sources: this repository, public Beken SDK and toolchain documentation,
-> and public standards. Forbidden: any vendor binary or its disassembly, and any
+> and public standards. Forbidden: any vendor binary or derived listing, and any
 > third-party client as a code source (a client may be used as a *test peer*
 > only). If a spec is ambiguous or incomplete, file `questions/Q-NNNN-<slug>.md`
 > - do not look at the original.
