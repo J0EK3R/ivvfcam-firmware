@@ -4,6 +4,10 @@ Unresolved or hardware-dependent items across the protocol docs. Each is marked
 `TBD-hardware` in the relevant doc/spec. "How to verify" assumes a read-only probe
 on a real camera on the LAN unless a destructive step is noted.
 
+A prioritized, step-by-step plan to run these on a real camera (grouped by risk
+and equipment) is in
+[../hardware/21-hardware-test-plan.md](../hardware/21-hardware-test-plan.md).
+
 ## Discovery / identity
 
 - **UDP-17900 request opcode(s):** the exact request type/sub that elicits the
