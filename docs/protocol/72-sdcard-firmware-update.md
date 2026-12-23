@@ -25,11 +25,14 @@ inserted, and after a hot-insert (remount). It is not behind a factory/test mode
   served as the online download, AES-encrypted + compressed; see
   [81-ota-image-format.md](81-ota-image-format.md)) - **not** a decrypted raw
   image.
-- The camera reads the first bytes and validates a **4-byte package signature**
-  (the packaged header's leading word); a file that fails prints an
-  "invalid pack file type" error and is rejected.
-- It then checks the image **fits** the update partition (else an "update too big"
-  error).
+- The camera reads the first 128 bytes and validates a **4-byte package
+  signature** (the packaged header's leading word): byte 2 must be `0x80`; all
+  known packages start `20 20 80 0c`. A file that fails prints `Invalid pack file
+  type <path>!` / `Unknow PackHead` and is rejected. A package that starts with a
+  plain `RBL\0` magic fails this check.
+- It then checks the file **fits** the update partition: at most `0x187000`
+  (1601536) bytes (else `UPD Too Big <n>`).
+- While writing, the camera restores bytes 0..3 of the staged copy to `RBL\0`.
 - There is **no device-side version comparison** on this path and no app-side
   body-CRC check: after the signature/size gate the whole file is streamed to the
   update partition. The image's own header-CRC and body-CRC are validated by the

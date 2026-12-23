@@ -59,13 +59,42 @@ other-line  = *OCTET EOL          ; ignored
   removable card, a hardened firmware SHOULD warn and SHOULD support wiping the file
   after apply; the original keeps the file.
 
-## 2. Network / AP provisioning (summary)
+## 2. Network / AP provisioning
 
-- **SPEC-009-R010 (MUST).** In AP mode the device MUST serve at `192.168.10.1` and
-  accept provisioning there; the station credentials set this way MUST be stored in
-  the same Wi-Fi records as the SD path.
-- **SPEC-009-R011 (`TBD-hardware`).** The exact AP-mode provisioning message format
-  and the smart-config path are not specified in this phase.
+### Soft-AP parameters (reference unit)
+
+| item | value |
+|---|---|
+| SSID | stored key `ap_Name` if set and non-empty; otherwise the device **UID** (e.g. `XXXXXXX-XXXXXXXXXXXX-XXXXXX`); max 32 characters |
+| security | stored key `ap_key` unset/empty -> **open** network (factory state); `ap_key` of 7 or more characters -> passphrase = `ap_key` (WPA family; exact mode `TBD-hardware`); `ap_key` of 1..6 characters -> passphrase `88888888` |
+| own address | `192.168.10.1`, netmask `255.255.255.0` (gateway and DNS also announced as `192.168.10.1`) |
+| client addressing | DHCP from the camera (soft-AP DHCP server); pool `TBD-hardware` |
+| services on the AP side | the normal LAN protocol: UDP 10104 search, connect, control session (SPEC-001..005), plus UDP 17900 |
+
+- **SPEC-009-R010 (MUST).** In AP mode the device MUST serve at `192.168.10.1/24`
+  and accept provisioning there; the station credentials set this way MUST be
+  stored in the same Wi-Fi records as the SD path. The AP SSID MUST follow the
+  table above (UID unless overridden); the factory-state AP MUST be open unless an
+  `ap_key` is configured.
+- **SPEC-009-R011 (MUST).** Provisioning messages accepted on the AP side:
+  1. **Session path (primary):** after a normal search + connect with the camera
+     password, control class `0x0e` sub `3` "set Wi-Fi" with a 130-byte payload
+     `char ssid[64]`, `char key[64]`, `u8 auth = 0`, `u8 enc = 0` (NUL-padded ASCII). Clients send
+     it three times, then close the session; the camera stores the network and
+     rejoins as a station.
+  2. **UDP 17900 type 3 (unauthenticated fallback):** 8-byte header as SPEC-001-R013
+     with type `0x03`; sub `0x00` query (8 bytes, no payload), sub `0x01` set config
+     (152 bytes total: header + `char uid[32]` + `char ssid[64]` + `char key[32]` +
+     16 zero bytes; uid/ssid/key NUL-terminated, so at most 31/63/31 characters),
+     sub `0x02` config response (`u32` status at payload 0x00: 0 = in progress,
+     non-zero = done; `char uid[32]` at payload 0x04), sub `0x03` scan start,
+     sub `0x04` scan read, sub `0x05` scan data. Clients repeat set + query about
+     every 3 s until answered. Which sub-types the reference camera honours is
+     `TBD-hardware`; an iVVFCam firmware SHOULD implement only sub 0/1/2 and only
+     while in AP mode (SPEC-001-R011).
+  Golden vector for sub 1 (UID `FAKE123-000000000000-ABCDEF`, SSID `TestNet`, key
+  `secret123`, seq 1): bytes 0x00..0x07 `03 01 01 00 98 00 00 00`, UID at 0x08,
+  SSID at 0x28, key at 0x68, everything else zero, total 0x98 bytes.
 
 ## 3. Open items
 

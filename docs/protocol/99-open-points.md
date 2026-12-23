@@ -10,8 +10,9 @@ and equipment) is in
 
 ## Discovery / identity
 
-- **UDP-17900 request opcode(s):** the exact request type/sub that elicits the
-  full device-info response. *Verify:* capture a working client's 17900 request.
+- **UDP-17900 request opcode(s):** resolved - type 0 / sub 0 / len 8 (see
+  [10-discovery.md](10-discovery.md) section 2). Open only: meaning of payload
+  fields 0x00 and 0x22.
 - **UDP-17900 write/apply path reachability:** the device-info structure also has a
   consumer that can apply name/password/network fields; whether that is reachable
   unauthenticated over UDP-17900 (vs. only during provisioning) is unknown.
@@ -33,8 +34,8 @@ and equipment) is in
   did not depend on ACKs for ~20 s; loss behaviour untested. *Verify:* induce loss.
 - **I-frame request record:** 28-byte layout not decoded (H.264 variants).
 - **Sub-stream (channel != 0):** whether a second stream exists.
-- **H.264 / Opus variants:** the reference unit is MJPEG + IMA-ADPCM; other family
-  members may use H.264 / Opus. *Verify:* read media params on such a unit.
+- **H.264 / Opus variants:** out of scope for the BK7256 firmware (SPEC-004-R012);
+  relevant only for peers talking to other family members.
 
 ## Control classes / SD card
 
@@ -58,6 +59,8 @@ and equipment) is in
   encrypted with the packager default key boots is unconfirmed (the single biggest
   unknown for custom firmware). *Verify:* flash a stock image first (no key risk),
   then a minimally-marked self-packaged image, with a wired console attached.
+  The package format itself is fully specified (SPEC-007 section 1a); for the SD
+  path the package must start with `20 20 80 0c`.
 
 ## State / power
 

@@ -74,28 +74,52 @@ after a reset and after a settings change), confirming the port is dynamic.
 A second discovery family uses UDP 17900. A client sends an 8-byte request and
 the camera replies with a device-info structure.
 
-### Request - 8 bytes
+### Header (both directions) - 8 bytes
+
+Little-endian; offsets from the first byte of the UDP payload.
 
 | off | size | type | meaning |
 |---|---|---|---|
-| 0x00 | 1 | u8 | type |
-| 0x01 | 1 | u8 | sub |
-| 0x02 | 2 | u16 | sequence |
-| 0x04 | 4 | u32 | length (8) |
+| 0x00 | 1 | u8 | type (`0x00` info request, `0x05` info response, `0x03` Wi-Fi provisioning family) |
+| 0x01 | 1 | u8 | sub (`0x00` for request and response) |
+| 0x02 | 2 | u16 | sequence (requester increments it per request; the response carries the device's own counter) |
+| 0x04 | 4 | u32 | total packet length **including** this header (request 8, response 240) |
 
-### Response
+### Request - 8 bytes
 
-The camera returns a fixed-size info structure (the "little device" response).
-Every field below is counted from the start of the **payload** (payload =
-packet bytes after the 8-byte request/response header):
+`00 00 <seq lo> <seq hi> 08 00 00 00`, broadcast to `255.255.255.255:17900` or
+unicast to the camera. No payload.
+
+### Response - 240 bytes (type 0x05, sub 0x00)
+
+Sent from UDP port 17900. Every field below is counted from the start of the
+**payload** (payload = packet bytes after the 8-byte header, 232 bytes). Byte order
+little-endian unless stated; IPv4 addresses in network byte order.
 
 | payload off | size | type | meaning |
 |---|---|---|---|
-| 0x0a | 1 | u8 | device-type byte |
+| 0x00 | 4 | u32 | device field (observed `0x00001e10`; meaning open) |
+| 0x04 | 4 | bytes | observed = MAC bytes 6,5,4,3 (reverse order of the last four MAC bytes) |
+| 0x08 | 2 | - | zero |
+| 0x0a | 1 | u8 | device-type byte (`0x88` on the reference unit) |
+| 0x0b | 1 | u8 | flag (observed 1; meaning open, an own device should send 1) |
+| 0x0c | 4 | IPv4 | own LAN address |
+| 0x10 | 4 | IPv4 | netmask |
+| 0x14 | 4 | IPv4 | gateway |
+| 0x18 | 4 | IPv4 | DNS server |
+| 0x1c | 6 | bytes | MAC address (transmission order) |
+| 0x22 | 2 | bytes | observed `01 05` (meaning open) |
 | 0x24 | 16 | char[16] | model string, in a fixed 16-byte slot, followed by a `,` field delimiter |
-| 0x34 | .. | char | first configured server string (next field) |
-| ... | | | further server strings |
-| 0xda | up to 13 | char | **password field** (see note below) |
+| 0x34 | 32 | char[32] | server string 1 |
+| 0x54 | 32 | char[32] | server string 2 |
+| 0x74 | 32 | char[32] | server string 3 |
+| 0x94 | 32 | char[32] | server string 4 |
+| 0xb4 | 32 | char[32] | device UID, NUL-terminated |
+| 0xd4 | 6 | char[6] | short name / user field |
+| 0xda | 14 | char[14] | **password field** (see note below) |
+
+The last byte of a 32-byte server slot can carry a stray non-zero value on the
+reference unit (the slots are not cleared); readers must stop at the first NUL.
 
 The model string occupies a fixed 16-byte slot at payload 0x24..0x33 and the
 responder appends a `,` delimiter; the next field starts hard at 0x34. So the

@@ -62,10 +62,17 @@ Fragment-0 frame header: `u32 frame length` (incl. trailer), `u32 fragment count
 | profile | video | audio | notes |
 |---|---|---|---|
 | reference unit | MJPEG 640x480, nominal 20 fps | IMA-ADPCM 8 kHz/16-bit/mono | resolution writes ignored |
-| H.264 variant | H.264 Annex-B | IMA-ADPCM or Opus | `TBD-hardware` |
+| H.264 variant (other families, out of scope - R012) | H.264 Annex-B | IMA-ADPCM or Opus | not implemented |
 
 - **SPEC-004-R008 (MUST).** The device MUST declare its actual codec and resolution
   in the media-parameters response; a peer MUST follow the declared values.
+- **SPEC-004-R012 (MUST, scope decision).** The iVVFCam firmware for the BK7256
+  reference unit implements **only** the reference-unit profile (MJPEG + IMA-ADPCM).
+  The H.264 and Opus variants belong to other camera families of the same protocol;
+  the BK7256 reference firmware contains no H.264 or Opus code path and streams
+  only from the SoC's JPEG encoder. H.264/Opus are **out of scope**; the device MUST
+  never declare them. The wire rules R006/R007 for those codecs stay in this spec
+  only so that a peer implementation can recognise them.
 
 ## 4. Pacing / reliability
 

@@ -66,9 +66,27 @@ little-endian unless marked **BE**; offsets absolute within the record.
 
 - **SPEC-001-R012 (MUST).** The device MUST answer discovery while operating
   LAN-only (no server reachable).
-- **SPEC-001-R013 (SHOULD).** The exact UDP-17900 request opcode(s) the original
-  honours are `TBD-hardware`; a re-implementation SHOULD answer the same request
-  form a capture shows and document it here when confirmed.
+- **SPEC-001-R013 (MUST).** UDP-17900 request and response (see the full table in
+  [../docs/protocol/10-discovery.md](../docs/protocol/10-discovery.md) section 2):
+  - Header (both directions), 8 bytes: `u8 type`, `u8 sub`, `u16 seq` (LE),
+    `u32 len` (LE) = **total packet length including the header**. A receiver MUST
+    drop a packet whose `len` differs from the received datagram size.
+  - Info request: type `0x00`, sub `0x00`, `len` = 8, no payload
+    (`00 00 <seq lo> <seq hi> 08 00 00 00`), sent to `255.255.255.255:17900` or
+    unicast; the requester increments `seq` per request.
+  - Info response: type `0x05`, sub `0x00`, `seq` = the device's own counter,
+    `len` = 240 (8-byte header + 232-byte payload), sent from UDP port 17900.
+    A peer MUST accept a type-5 response only if the payload is >= 232 bytes.
+  - Type `0x03` is the Wi-Fi provisioning family on the same port (SPEC-009
+    section 2); type `0x01` is a larger response form of other device families
+    and MUST NOT be sent by this device.
+- **SPEC-001-R014 (MUST).** Response payload fields an iVVFCam device MUST fill:
+  device-type byte `0x88` at 0x0a, own IPv4 address / netmask / gateway / DNS at
+  0x0c / 0x10 / 0x14 / 0x18 (network byte order), MAC at 0x1c (6 bytes), model
+  string per R009 at 0x24, UID (NUL-terminated, 32-byte slot) at 0xb4. Server
+  slots at 0x34/0x54/0x74/0x94 (32 bytes each) MAY be empty (all zero) for a
+  LAN-only device; the name field at 0xd4 MAY be empty; the password field at 0xda
+  MUST be zero (R010).
 
 ## Vectors
 

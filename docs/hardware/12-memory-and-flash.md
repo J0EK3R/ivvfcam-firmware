@@ -1,19 +1,45 @@
 # 12 - Memory and flash
 
-High-level flash/storage organisation of the reference camera. Exact partition
-sizes and offsets are **not** published here (`TBD-hardware`); the structure below
-is what the update and storage behaviour imply.
+Flash/storage organisation of the reference camera. The normative version of this
+page (with requirement IDs) is
+[../../specs/SPEC-010-platform-requirements.md](../../specs/SPEC-010-platform-requirements.md).
 
-## Flash regions (logical)
+## Flash chip
 
-| Region | Role |
-|---|---|
-| Bootloader | runs first; validates and applies a staged update image on boot |
-| Application | the running firmware (a single slot - **no A/B application slot**) |
-| Update / download (staging) | where a new packaged image is written before it is applied on reboot |
-| Persistent config (key/value) | named settings: UID, P2P server list / password, camera password, Wi-Fi SSID/key/tag, IR-LED setting, ... |
-| Backup UID | a backup copy of the device UID |
-| RF calibration | radio calibration data |
+4 MiB serial NOR flash (the partition table ends exactly at `0x400000`). Vendor and
+JEDEC id are `TBD-hardware` (the firmware prints the id on the UART at start-up).
+
+## Partition table
+
+Physical flash addresses (byte offset into the flash chip). Sizes in hex and KiB.
+
+| name | start | size | KiB | end (exclusive) | role |
+|---|---|---|---|---|---|
+| bootloader | `0x000000` | `0x011000` | 68 | `0x011000` | runs first; validates and applies a staged update image on boot |
+| app | `0x011000` | `0x1CB000` | 1836 | `0x1DC000` | CPU0 application - single slot, **no A/B** |
+| app1 | `0x1DC000` | `0x077000` | 476 | `0x253000` | CPU1 application |
+| download | `0x253000` | `0x187000` | 1564 | `0x3DA000` | update staging: a new packaged image is written here before it is applied on reboot |
+| user data | `0x3DA000` | `0x024000` | 144 | `0x3FE000` | persistent key/value store (8 KiB environment at `0x3EB000`) and the backup-UID record (sector `0x3E9000`) |
+| RF calibration | `0x3FE000` | `0x001000` | 4 | `0x3FF000` | radio calibration data |
+| network info | `0x3FF000` | `0x001000` | 4 | `0x400000` | factory network parameters (MAC) |
+
+The table equals the default 4 MiB `bk7256` partition table of the public Beken
+Armino SDK.
+
+## Code partitions: physical vs. CPU addresses
+
+Code partitions (bootloader, app, app1) are stored in 34-byte blocks: 32 bytes of
+code followed by a 2-byte CRC-16. The CPU sees the code without the CRC bytes, so
+CPU address = physical address x 32 / 34:
+
+| item | physical | CPU address |
+|---|---|---|
+| app start (CPU0 entry) | `0x011000` | `0x010000` |
+| app1 start | `0x1DC000` | `0x1C0000` |
+| app1 end | `0x253000` | `0x230000` |
+
+An update package carries the CRC-free (CPU-view) image; the bootloader writes it
+into the code partitions in the 34-byte block format.
 
 ## Update scope
 
@@ -40,6 +66,7 @@ See [15-sdcard-hardware.md](15-sdcard-hardware.md).
 
 ## Open items (`TBD-hardware`)
 
-- Flash chip size and the exact partition table (offsets/sizes).
+- Flash chip vendor/JEDEC id; which other parts of the user-data partition are in
+  use; byte order of the stored CRC-16 (all from a full flash read-back).
 - Whether the persistent config and backup-UID survive every update path as
   assumed (confirm by reading identity back after an update).
