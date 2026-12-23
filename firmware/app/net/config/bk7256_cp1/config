@@ -1,0 +1,3 @@
+# Image B "net" - option overrides for the CPU1 companion image.
+# CPU1 is built only because the SDK packages both cores; it is never started.
+# build.sh appends CONFIG_TOOLCHAIN_PATH when staging this project.

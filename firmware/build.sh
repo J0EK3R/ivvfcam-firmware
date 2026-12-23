@@ -80,6 +80,15 @@ if [ -f "$FW/tests/Makefile" ]; then make -C "$FW/tests" >/dev/null || die "C ho
 bash "$REPO/tools/check-cleanroom.sh" >/dev/null || die "cleanroom check failed"
 
 # ---------------------------------------------------------------- one image
+# write_sums IMG ODIR : (re)write ODIR/SHA256SUMS over every deliverable.
+write_sums() {
+  local img="$1" odir="$2"
+  ( cd "$odir" && sha256sum raw.bin app.elf app.map "ivvfcam-$img-$VERSION-flash-0x011000.bin" \
+      upk/upd_pk0.bin "ivvfcam-$img-$VERSION-sd.bin" "ivvfcam-$img-$VERSION-canonical.bin" \
+      flash-layout.txt BUILDINFO.txt buildcfg/partitions.csv buildcfg/vnd_flash_new.c \
+      buildcfg/sdkconfig > SHA256SUMS )
+}
+
 # build_image NAME BUILD_DIR OUT_DIR : SDK build + collect + pack + check for one image.
 build_image() {
   local img="$1" bdir="$2" odir="$3"
@@ -142,10 +151,7 @@ raw_size         = $(stat -c %s "$odir/raw.bin")
 wired_size       = $(stat -c %s "$flash")
 sd_package_size  = $(stat -c %s "$odir/upk/upd_pk0.bin")
 EOF
-  ( cd "$odir" && sha256sum raw.bin app.elf app.map "ivvfcam-$img-$VERSION-flash-0x011000.bin" \
-      upk/upd_pk0.bin "ivvfcam-$img-$VERSION-sd.bin" "ivvfcam-$img-$VERSION-canonical.bin" \
-      flash-layout.txt BUILDINFO.txt buildcfg/partitions.csv buildcfg/vnd_flash_new.c \
-      buildcfg/sdkconfig > SHA256SUMS )
+  write_sums "$img" "$odir"
 
   echo "== $img: check-image"
   python3 -I -B "$FW/tools/check-image.py" "$odir" --image "$img" --tools-dir "$SHIM/bin"
@@ -162,16 +168,21 @@ for img in "${IMAGES[@]}"; do
     build_image "$img" "$BUILD_ROOT/$img-repro" "$OUT/$img-repro"
     if cmp -s "$OUT/$img/raw.bin" "$OUT/$img-repro/raw.bin"; then
       echo "REPRO OK $img: raw.bin identical ($(sha256sum "$OUT/$img/raw.bin" | cut -c1-16))"
-      echo "reproducible     = yes (two builds, identical raw.bin)" >> "$OUT/$img/BUILDINFO.txt"
+      echo "reproducible     = yes (two builds in different directories, identical raw.bin)" >> "$OUT/$img/BUILDINFO.txt"
     else
       echo "REPRO DIFF $img: raw.bin differs between two builds" >&2
       echo "reproducible     = NO (raw.bin differs between two builds)" >> "$OUT/$img/BUILDINFO.txt"
       cmp -l "$OUT/$img/raw.bin" "$OUT/$img-repro/raw.bin" | wc -l | sed 's/^/differing bytes: /' >&2
     fi
-    rm -rf "$OUT/$img-repro" "$BUILD_ROOT/$img-repro" "$BUILD_ROOT/$img-repro.gen"
+    rm -rf "$OUT/$img-repro" "$BUILD_ROOT/$img-repro" "$BUILD_ROOT/$img-repro.gen" "$BUILD_ROOT/$img-repro.log"
+    write_sums "$img" "$OUT/$img"           # BUILDINFO.txt changed: refresh sums and CHECK.txt
+    python3 -I -B "$FW/tools/check-image.py" "$OUT/$img" --image "$img" --tools-dir "$SHIM/bin" >/dev/null
   fi
 done
-( cd "$OUT" && find . -mindepth 2 -name SHA256SUMS -printf '%P\n' | sort | while read -r f; do
-    ( cd "$(dirname "$f")" && sha256sum -c SHA256SUMS >/dev/null ) && sed "s#  #  $(dirname "$f")/#" "$(dirname "$OUT/$f")/SHA256SUMS"
+# Top-level list: every image's own sums with the image directory prefixed.
+( cd "$OUT" && for d in */; do
+    d="${d%/}"; [ -f "$d/SHA256SUMS" ] || continue
+    ( cd "$d" && sha256sum -c SHA256SUMS >/dev/null ) || die "$d: SHA256SUMS does not match"
+    sed "s#  #  $d/#" "$d/SHA256SUMS"
   done > SHA256SUMS )
 echo "== done: $(printf '%s ' "${IMAGES[@]}")- artefacts in $OUT"

@@ -299,7 +299,8 @@ def check_guard(rep, d, tools_dir, raw):
             word = addr.to_bytes(4, "little")
             off = raw.find(word)
             while off != -1:
-                ptr_hits.append("%s@image+0x%x" % (t, off))
+                if off % 4 == 0:       # data pointers are 4-byte aligned; odd hits are code bytes
+                    ptr_hits.append("%s@image+0x%x" % (t, off))
                 off = raw.find(word, off + 1)
     if ptr_hits:
         rep.fail("data pointers to real writers found at %s" % ", ".join(ptr_hits[:8]))
@@ -338,6 +339,25 @@ def check_toolchain_assumptions(rep, d):
         rep.ok("CSR accesses are only standard user-level CSRs (%s)" % ", ".join(sorted(csrs)))
 
 
+# FatFs functions that create, change or delete files on the SD card.  None of them may be linked
+# (the images only mount and read; nothing is written to the user's card).
+FATFS_WRITERS = ["f_write", "f_unlink", "f_mkdir", "f_rename", "f_truncate", "f_mkfs", "f_fdisk",
+                 "f_expand", "f_putc", "f_puts", "f_printf", "f_chmod", "f_utime", "f_setlabel"]
+
+
+def check_sd_policy(rep, d, tools_dir):
+    """Check 5b: no FatFs call that could modify the SD card is part of the image."""
+    syms = read_symbols(tools_dir, os.path.join(d, "app.elf"))
+    present = [f for f in FATFS_WRITERS if f in syms]
+    if present:
+        rep.fail("SD write API linked: %s" % ", ".join(present))
+    else:
+        rep.ok("no FatFs file-modifying function is linked (%d checked)" % len(FATFS_WRITERS))
+    if "f_open" in syms:
+        rep.info("SD: FatFs is linked read-write internally (dirty-volume flush path exists); "
+                 "our code opens files with FA_READ only")
+
+
 def check_sums(rep, d):
     """Check 7: SHA256SUMS matches the files."""
     bad = 0
@@ -370,6 +390,7 @@ def main(argv=None):
     check_packages(rep, d, img, version, raw)
     check_partitions(rep, d)
     check_guard(rep, d, a.tools_dir, raw)
+    check_sd_policy(rep, d, a.tools_dir)
     check_toolchain_assumptions(rep, d)
     check_sums(rep, d)
     rep.info("result: %s" % ("FAILED" if rep.failed else "all checks passed"))

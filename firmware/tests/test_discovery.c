@@ -198,8 +198,28 @@ static void test_info_rejects_bad_requests(void)
 	CHECK(discovery_handle_17900(good, 8, &id, &seq, out) == 240);    /* control */
 }
 
+static void test_parse_ipv4(void)
+{
+	uint8_t ip[4] = {9, 9, 9, 9};
+
+	CHECK(discovery_parse_ipv4("192.168.1.50", ip) == 0 && ip[0] == 192 && ip[1] == 168 && ip[2] == 1 && ip[3] == 50);
+	CHECK(discovery_parse_ipv4("0.0.0.0", ip) == 0 && ip[0] == 0);
+	CHECK(discovery_parse_ipv4("255.255.255.255", ip) == 0 && ip[3] == 255);
+	ip[0] = 7;
+	CHECK(discovery_parse_ipv4("1.2.3", ip) == -1);
+	CHECK(discovery_parse_ipv4("1.2.3.4.5", ip) == -1);
+	CHECK(discovery_parse_ipv4("1.2.3.256", ip) == -1);
+	CHECK(discovery_parse_ipv4("1.2.3.", ip) == -1);
+	CHECK(discovery_parse_ipv4("a.b.c.d", ip) == -1);
+	CHECK(discovery_parse_ipv4("", ip) == -1);
+	CHECK(discovery_parse_ipv4("1.2.3.4x", ip) == -1);
+	CHECK(discovery_parse_ipv4("1234.1.1.1", ip) == -1);
+	CHECK(ip[0] == 7);                              /* failures leave the output untouched */
+}
+
 int main(void)
 {
+	test_parse_ipv4();
 	test_test_uid();
 	test_search_golden_and_fields();
 	test_search_rejects_bad_requests();

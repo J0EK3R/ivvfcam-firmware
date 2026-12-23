@@ -46,4 +46,8 @@ void discovery_search_targets(const uint8_t requester_ip[4], uint8_t out[3][4]);
 /* Build the explicit test identity "IVVTEST-<12 hex MAC, upper case>-000000" (27 characters). */
 void discovery_test_uid(const uint8_t mac[6], char out[DISC_UID_SIZE]);
 
+/* Parse a dotted-quad IPv4 string ("192.168.1.50") into 4 bytes; returns 0 on success, -1 on a
+ * malformed string.  Used by the platform layer to convert the SDK's address strings. */
+int discovery_parse_ipv4(const char *text, uint8_t out[4]);
+
 #endif /* IVVFCAM_DISCOVERY_H */

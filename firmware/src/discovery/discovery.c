@@ -124,3 +124,28 @@ void discovery_test_uid(const uint8_t mac[6], char out[DISC_UID_SIZE])
 	snprintf(out, DISC_UID_SIZE, "IVVTEST-%02X%02X%02X%02X%02X%02X-000000",
 		 mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
 }
+
+int discovery_parse_ipv4(const char *text, uint8_t out[4])
+{
+	uint8_t tmp[4];
+
+	for (int part = 0; part < 4; part++) {
+		unsigned v = 0;
+		int digits = 0;
+
+		while (*text >= '0' && *text <= '9') {
+			v = v * 10 + (unsigned)(*text++ - '0');
+			if (++digits > 3 || v > 255)
+				return -1;
+		}
+		if (digits == 0)
+			return -1;
+		tmp[part] = (uint8_t)v;
+		if (part < 3 && *text++ != '.')
+			return -1;
+	}
+	if (*text != '\0')
+		return -1;
+	memcpy(out, tmp, 4);
+	return 0;
+}
