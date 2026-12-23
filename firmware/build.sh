@@ -148,7 +148,7 @@ EOF
       buildcfg/sdkconfig > SHA256SUMS )
 
   echo "== $img: check-image"
-  python3 -I -B "$FW/tools/check-image.py" "$odir" --tools-dir "$SHIM/bin"
+  python3 -I -B "$FW/tools/check-image.py" "$odir" --image "$img" --tools-dir "$SHIM/bin"
 }
 
 # ---------------------------------------------------------------- driver

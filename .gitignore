@@ -47,3 +47,6 @@ backups/
 
 # Python bytecode.
 __pycache__/
+
+# Host test build output.
+firmware/tests/build/

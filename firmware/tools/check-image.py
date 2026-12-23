@@ -22,7 +22,7 @@ Checks (numbers follow the plan):
      workaround), only standard user-level CSRs (Andes custom CSR numbers are unverified)
   7  SHA256SUMS matches the files
 
-Usage: python3 -I check-image.py OUT_IMAGE_DIR [--tools-dir DIR_WITH_riscv32-elf-nm_etc]
+Usage: python3 -I check-image.py OUT_IMAGE_DIR [--image NAME] [--tools-dir DIR_WITH_riscv32-elf-nm_etc]
 Stdlib only.
 """
 import argparse
@@ -356,10 +356,11 @@ def check_sums(rep, d):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("image_dir")
+    p.add_argument("--image", help="image name (default: the directory name)")
     p.add_argument("--tools-dir", required=True, help="directory with riscv32-elf-nm and -objdump")
     a = p.parse_args(argv)
     d = os.path.abspath(a.image_dir)
-    img = os.path.basename(d)
+    img = a.image or os.path.basename(d)
     version = next(l.split("=")[1].strip() for l in open(os.path.join(d, "BUILDINFO.txt"))
                    if l.startswith("version"))
     rep = Report()
