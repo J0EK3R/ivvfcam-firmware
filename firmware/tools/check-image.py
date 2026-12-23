@@ -15,11 +15,12 @@ Checks (numbers follow the plan):
      raw == raw.bin
   4  partition table of the build equals SPEC-010 section 1 (check-partitions.py), no easyflash
      partition, CONFIG_EASY_FLASH is off
-  5  flash write policy: every guarded SDK symbol (guard_symbols.txt) has a __wrap_ definition in
+  5  flash data write/erase policy (status-register bit writes are NOT blocked, see README): every guarded SDK symbol (guard_symbols.txt) has a __wrap_ definition in
      the ELF, and the real flash write/erase functions are only reachable through guarded entry
-     points (call-site scan of the disassembly + scan of the image for pointers to them)
-  8  toolchain workaround assumptions visible in the code: no gp-relative access (gp = 0 link
-     workaround), only standard user-level CSRs (Andes custom CSR numbers are unverified)
+     points (call-site scan of the objdump listing + scan of the image for pointers to them)
+  8  toolchain workaround assumptions, as far as the code can be decoded: no gp-relative access
+     (gp = 0 link workaround), only standard user-level CSRs (Andes custom CSR numbers are
+     unverified); Andes custom instruction words (.insn) cannot be decoded and are only counted
   7  SHA256SUMS matches the files
 
 Usage: python3 -I check-image.py OUT_IMAGE_DIR [--image NAME] [--tools-dir DIR_WITH_riscv32-elf-nm_etc]
@@ -170,14 +171,14 @@ def check_wired(rep, d, img, version):
 def check_packages(rep, d, img, version, raw):
     """Check 3: SD and canonical packages."""
     rbl = load_tool("pack-rbl.py", "packrbl")
-    cases = [("upk/upd_pk0.bin", rbl.MAGIC_SD, "SD"),
-             ("ivvfcam-%s-%s-sd.bin" % (img, version), rbl.MAGIC_SD, "SD (versioned name)"),
+    cases = [("ivvfcam-%s-%s-sd.bin" % (img, version), rbl.MAGIC_SD, "SD"),
              ("ivvfcam-%s-%s-canonical.bin" % (img, version), rbl.MAGIC_CANON, "canonical")]
-    sd_bytes = open(os.path.join(d, cases[0][0]), "rb").read()
-    if sd_bytes == open(os.path.join(d, cases[1][0]), "rb").read():
-        rep.ok("versioned -sd.bin is byte-identical to upk/upd_pk0.bin")
+    # The stock updater applies upk/upd_pk0.bin as is: the build must not produce it.
+    stray = [f for f in glob.glob(os.path.join(d, "**", "upd_pk*.bin"), recursive=True)]
+    if stray or os.path.isdir(os.path.join(d, "upk")):
+        rep.fail("output contains a file/folder the stock updater would pick up: %s" % (stray or "upk/"))
     else:
-        rep.fail("versioned -sd.bin differs from upk/upd_pk0.bin")
+        rep.ok("no upk/ folder and no upd_pk*.bin in the output (SD package only under a neutral name)")
     for rel, magic, label in cases:
         pkg = open(os.path.join(d, rel), "rb").read()
         try:
@@ -291,6 +292,11 @@ def check_guard(rep, d, tools_dir, raw):
             rep.fail("reachability: %s is referenced by unguarded %s" % (t, ", ".join(extra)))
         else:
             rep.ok("reachability: %s is referenced only by [%s]" % (t, listing))
+    # NOT blocked: SPI-NOR status-register writes (protection bits, quad-enable) of the SDK flash driver.
+    sr = scan_listing(os.path.join(d, "buildcfg", "app.lst"),
+                      ["flash_ll_write_status_reg", "bk_flash_set_protect_type", "bk_flash_set_line_mode"])
+    for t, who in sr.items():
+        rep.info("status-register path NOT blocked: %s is referenced by [%s]" % (t, ", ".join(sorted(who)) or "none"))
     # Pointers to the real functions inside the image (function tables, callbacks).
     ptr_hits = []
     for t in flash_guards + ["start_cpu1_core"]:
@@ -317,19 +323,24 @@ ALLOWED_CSRS = {"ustatus", "uie", "utvec", "uscratch", "uepc", "ucause", "utval"
 def check_toolchain_assumptions(rep, d):
     """Check 8: two assumptions of the public toolchain workaround are visible in the code."""
     gp_uses = 0
+    insn_words = 0
     csrs = set()
     csr_re = re.compile(r"\t(csr[a-z]+)\s+([^#\n]*)")
     with open(os.path.join(d, "buildcfg", "app.lst"), encoding="utf-8", errors="replace") as f:
         for line in f:
             if "(gp)" in line:
                 gp_uses += 1
+            if "\t.insn" in line:        # Andes custom opcode the public objdump cannot decode
+                insn_words += 1
             m = csr_re.search(line)
             if m:
                 ops = [o.strip() for o in m.group(2).split(",")]
                 # csrr rd,csr | csrw csr,rs | csrrX rd,csr,rs | csrrXi rd,csr,imm
                 csrs.add(ops[1] if m.group(1) == "csrr" or len(ops) == 3 else ops[0])
     if gp_uses == 0:
-        rep.ok("no gp-relative access in the image (the gp = 0 link workaround is harmless)")
+        rep.ok("no gp-relative access in the instructions the toolchain can decode")
+        rep.info("%d Andes-specific instruction words (.insn, opcode 0x5b) in prebuilt libraries are NOT "
+                 "decoded, so the gp = 0 workaround is unproven for them" % insn_words)
     else:
         rep.fail("%d gp-relative accesses: __global_pointer$ = 0 workaround is not safe" % gp_uses)
     unknown = sorted(csrs - ALLOWED_CSRS)

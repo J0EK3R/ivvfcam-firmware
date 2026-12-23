@@ -41,3 +41,8 @@ host_ninja_dir = ~/.espressif/tools/ninja/1.12.1
 #        but this is UNVERIFIED ON HARDWARE.
 # note4: CRC-16 byte order of the 34-byte blocks pinned from the SDK output:
 #        big endian, init 0xFFFF, poly 0x8005 (blocks.py CRC_BYTE_ORDER).
+# note5: SDK-derived text in this repo is limited to what the SDK build interface requires: the project
+#        boilerplate lines (cmake_minimum_required / include project.cmake / armino_component_register),
+#        the PRE_BUILD_TARGET line of pj_config.mk, the declaration and call of rtos_set_user_app_entry,
+#        and the option CONFIG_FREERTOS_TRACE=y.  The SDK repo carries no top-level licence file, so
+#        nothing more was copied (line-for-line comparison against the SDK tree, task 112 review M5).

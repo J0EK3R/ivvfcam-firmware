@@ -1,5 +1,7 @@
 """Unit tests for make-wired.py: own CRC blocks must equal the SDK bytes at physical 0x011000."""
+import contextlib
 import importlib.util
+import io
 import os
 import tempfile
 import unittest
@@ -32,6 +34,11 @@ class MakeWired(unittest.TestCase):
         open(self.path("all.bin"), "wb").write(b"\xAB" * mw.APP_PHYS + app_blocks + b"\xCD" * 100)
 
     def run_tool(self):
+        # The tool prints "FAIL ..." for the negative case; keep it out of the test output.
+        with contextlib.redirect_stdout(io.StringIO()):
+            return self.call_main()
+
+    def call_main(self):
         return mw.main([self.path("raw.bin"), self.path("all.bin"), self.path("flash.bin"),
                         self.path("layout.txt"), "--image", "t"])
 

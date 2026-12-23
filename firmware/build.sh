@@ -9,6 +9,9 @@
 #   --clean  remove the SDK build directory and out/<image> first
 #   --repro  build every image twice in separate directories and compare raw.bin
 #
+# The SD package is deliberately NOT written as upk/upd_pk0.bin: the stock updater applies any
+# such file as is.  Only the user renames it (runbook step E2) after the safety checks.
+#
 # Pipeline per image (task 112 plan, section 6 step 8):
 #   host tests -> version header -> stage project into the SDK checkout -> SDK build
 #   -> collect raw.bin / elf / map -> wired image (make-wired.py, asserts own CRC blocks ==
@@ -84,7 +87,7 @@ bash "$REPO/tools/check-cleanroom.sh" >/dev/null || die "cleanroom check failed"
 write_sums() {
   local img="$1" odir="$2"
   ( cd "$odir" && sha256sum raw.bin app.elf app.map "ivvfcam-$img-$VERSION-flash-0x011000.bin" \
-      upk/upd_pk0.bin "ivvfcam-$img-$VERSION-sd.bin" "ivvfcam-$img-$VERSION-canonical.bin" \
+      "ivvfcam-$img-$VERSION-sd.bin" "ivvfcam-$img-$VERSION-canonical.bin" \
       flash-layout.txt BUILDINFO.txt buildcfg/partitions.csv buildcfg/vnd_flash_new.c \
       buildcfg/sdkconfig > SHA256SUMS )
 }
@@ -117,7 +120,7 @@ build_image() {
   rm -rf "$sdkproj"                     # keep the SDK checkout free of our project
 
   echo "== $img: collect"
-  rm -rf "$odir"; mkdir -p "$odir/upk" "$odir/buildcfg"
+  rm -rf "$odir"; mkdir -p "$odir/buildcfg"
   cp "$bk/app.bin" "$odir/raw.bin"
   cp "$bk/app.elf" "$odir/app.elf"
   cp "$bk/app.map" "$odir/app.map"
@@ -132,12 +135,11 @@ build_image() {
   local flash="$odir/ivvfcam-$img-$VERSION-flash-0x011000.bin"
   python3 -I -B "$FW/tools/make-wired.py" "$odir/raw.bin" "$bk/all-app.bin" "$flash" \
       "$odir/flash-layout.txt" --image "$img"
-  python3 -I -B "$FW/tools/pack-rbl.py" pack "$odir/raw.bin" "$odir/upk/upd_pk0.bin" \
+  python3 -I -B "$FW/tools/pack-rbl.py" pack "$odir/raw.bin" "$odir/ivvfcam-$img-$VERSION-sd.bin" \
       --sd --cpu0-only --name app --version 2 --timestamp "$SOURCE_DATE_EPOCH"
   python3 -I -B "$FW/tools/pack-rbl.py" pack "$odir/raw.bin" "$odir/ivvfcam-$img-$VERSION-canonical.bin" \
       --canonical --cpu0-only --name app --version 2 --timestamp "$SOURCE_DATE_EPOCH"
-  cp "$odir/upk/upd_pk0.bin" "$odir/ivvfcam-$img-$VERSION-sd.bin"
-  python3 -I -B "$FW/tools/pack-rbl.py" verify "$odir/upk/upd_pk0.bin" >/dev/null
+  python3 -I -B "$FW/tools/pack-rbl.py" verify "$odir/ivvfcam-$img-$VERSION-sd.bin" >/dev/null
   python3 -I -B "$FW/tools/pack-rbl.py" verify "$odir/ivvfcam-$img-$VERSION-canonical.bin" >/dev/null
 
   cat > "$odir/BUILDINFO.txt" <<EOF
@@ -149,7 +151,7 @@ sdk              = $(lock sdk_tag) $SDK_SHA
 toolchain        = $(lock toolchain_name) $(lock toolchain_version) (via shim, see sdk.lock)
 raw_size         = $(stat -c %s "$odir/raw.bin")
 wired_size       = $(stat -c %s "$flash")
-sd_package_size  = $(stat -c %s "$odir/upk/upd_pk0.bin")
+sd_package_size  = $(stat -c %s "$odir/ivvfcam-$img-$VERSION-sd.bin")
 EOF
   write_sums "$img" "$odir"
 

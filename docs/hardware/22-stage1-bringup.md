@@ -220,7 +220,7 @@ serial) while answering Q-0005.
 ## Step E - Own image (hello, then net) (Q-0005, Q-0023)
 
 Goal: boot the first image built from this repository (`firmware/`, task 112) and, if that works, test the
-LAN image. Group C (brick risk). Preconditions: steps A-C done, the full private backup verified, the wired
+LAN image. Group C (brick risk). Preconditions: steps A-C done, step D done or consciously skipped (if D is no-go, E2 is pointless), the full private backup verified, the wired
 identity-restore proven (B3), the **spare** camera, a 3.3 V UART at 115200 8N1 (camera GPIO10 = RX,
 GPIO11 = TX), and the two images built (`bash firmware/build.sh all`, see
 [`../../firmware/README.md`](../../firmware/README.md)).
@@ -229,14 +229,19 @@ GPIO11 = TX), and the two images built (`bash firmware/build.sh all`, see
 > firmware back** (the images contain no SD updater). The way back is the wired path (E4) only. The images
 > are built with a public toolchain and prebuilt SDK libraries; they pass every host-side check but have never
 > run on hardware (list of assumptions: [`../../firmware/README.md`](../../firmware/README.md)). Both images
-> refuse every flash write at link level and print `FLASH-GUARD blocked ...` instead.
+> refuse every flash DATA write and erase at link level and print `FLASH-GUARD blocked ...` instead.
+> **They do NOT refuse writes of the flash chip's status register** (non-volatile protection and quad-enable
+> bits): the SDK flash driver does that on three paths (driver init, the Wi-Fi/RF library's calibration-save
+> protect-none switch, power-save line-mode switch; details in [`../../firmware/README.md`](../../firmware/README.md)).
+> The chip's protection state can therefore differ from stock afterwards. The SDK also runs a watchdog (8 s / 16 s),
+> so a stuck start-up appears as a reset loop.
 
 **Files** (in `firmware/out/hello/`, same names in `out/net/`; check with `cd firmware/out/hello && sha256sum -c SHA256SUMS`):
 
 | File | Use |
 |---|---|
 | `ivvfcam-hello-0.1.0-flash-0x011000.bin` | wired write at physical `0x011000` (E1) |
-| `upk/upd_pk0.bin` (= `ivvfcam-hello-0.1.0-sd.bin`) | SD route (E2) |
+| `ivvfcam-hello-0.1.0-sd.bin` (neutral name on purpose) | SD route (E2); the build creates no `upk/upd_pk0.bin` |
 | `ivvfcam-hello-0.1.0-canonical.bin` | experiment only: package with leading word `RBL\0` |
 | `app.elf`, `app.map`, `CHECK.txt`, `flash-layout.txt` | debugging and the list of checks that passed |
 
@@ -266,18 +271,28 @@ them, they show what the SDK start-up tried.
    use any file other than this one (the bootloader is not inside it).
 3. Write. Whether the tool takes this physical block file as is or adds block CRCs itself is `TBD-hardware`
    (Q-0023). **Check it tool-independently:** read the range `0x11000` .. `0x11000+length` back to a file and
-   compare its sha256 with the image file (`sha256sum`); they must be identical. If they differ, do not boot:
-   restore (E4) and report the difference.
+   compare its sha256 with the image file (`sha256sum`); they must be identical. If they differ, the tool may return
+   CRC-stripped (logical) data: compare with `raw.bin` as well (the read-back, without the 2 CRC bytes per
+   34-byte block, must equal `raw.bin` padded with 0xFF). Only if both comparisons fail do not boot: restore (E4)
+   and report the difference.
 4. Power-cycle without the loader handshake and watch the UART.
 5. **Expected:** the banner above, then one `hb` line per second, indefinitely.
 6. **Failure patterns:** no output at all (image not started: wrong start address, tool added CRCs, or the
-   bootloader rejects it); the stock banner (the write did not land); a repeating reset loop (SDK start-up fails,
-   note the last lines); `FLASH-GUARD` lines followed by silence (a refused write made the start-up wait).
+   bootloader rejects it); the stock banner (the write did not land); a repeating reset loop, e.g. every 8-16 s
+   (watchdog: the SDK start-up hangs; note the last lines); `FLASH-GUARD` lines followed by silence (a refused write made the start-up wait).
 
 ### E2 - SD route (go/no-go for Q-0005, test T1b)
 
+**Point of no return for the SD route: afterwards only the wired restore (E4) brings stock back (our images contain
+no SD updater). The camera may then not boot at all and can only be recovered over UART. Do not start E2 unless
+all of these are ticked in the results checklist: B2 (full backup verified), B3 (identity restore), and in addition
+the full backup was taken twice and both copies compared (`sha256sum` identical), and the UART restore (E4) has been
+rehearsed on this unit.** The stock updater applies any package with the right leading word without a version or
+signature check, so nothing else stops a bad file.
+
 1. Only while the stock firmware is still running (it provides the SD update path), and not after E1.
-2. FAT32 card: copy `upk/upd_pk0.bin` to `upk/upd_pk0.bin` on the card; make sure `upk/UpdateLog.txt` does not exist.
+2. FAT32 card: copy `ivvfcam-hello-0.1.0-sd.bin` to the card **and rename it on the card** to `upk/upd_pk0.bin`
+   (the build deliberately does not produce that name); make sure `upk/UpdateLog.txt` does not exist.
 3. Insert the card, watch the UART, power on.
 4. **Expected stock lines** (SPEC-007-R022): `Try SDCard Update File ...`, `Start Update ...`,
    `ota write to 0x...`, `Upgrade OK ! Reboot !`, then after the reboot **our banner**.
@@ -286,7 +301,8 @@ them, they show what the SDK start-up tried.
    `Upgrade Error` / `Update pack Error` = package rejected after staging; silence or the stock banner after the
    reboot = the bootloader rejected the image or the keys differ. The previous application should then still
    run; if the camera does not boot, use E4.
-6. Record the result for Q-0005 and Q-0023 (row E2).
+6. Record the result for Q-0005 and Q-0023 (row E2). **Remove the card's `upk/` folder afterwards**, so that
+   no later power-on re-applies it.
 
 ### E3 - Image B on the LAN (no UART needed after the boot check)
 
@@ -305,6 +321,8 @@ them, they show what the SDK start-up tried.
    `sta: associated ssid=<ssid>`, `sta up ip=<a.b.c.d>`, `net: discovery up uid=IVVTEST-<MAC>-000000`.
    Without a usable card/file: `wifi.txt: no usable config (<reason>)` (and the heartbeat continues);
    `sd: mount failed fatfs=<n>` means the card socket does not use the SDK default pins (`TBD-hardware`, Q-0023).
+   Image B drives the SDK default SDIO pins of the BK7256; if the camera's socket uses other pins, those pins are
+   driven as SDIO outputs (low risk, unknown).
 4. From a PC on the same LAN: `ping <ip>` (the camera's address from the log), then
    `python3 -I firmware/tools/discover.py` (broadcast) or `... --host <ip>`.
 5. **Expected output:** one `10104 from <ip>` line with `uid` `IVVTEST-<12 hex MAC>-000000`, `lan_ip` = the camera,
@@ -321,7 +339,10 @@ them, they show what the SDK start-up tried.
    (`dd if=out/flash-stock-full.bin of=out/app-region.bin bs=4096 skip=17 count=459`), written at `0x11000`.
 3. Power-cycle and verify the stock banner on the UART; then read back and compare against the backup.
 4. If the camera still does not start, enter the serial loader again (step B) and write the full backup.
-5. Stock SD re-flash (step C) works again only while stock firmware runs.
+5. The chip's protection bits may differ from stock after a custom image (status-register writes are not refused):
+   the wired tool must unprotect the chip before writing (rehearsed in B3; check that the restore really lands by
+   reading back and comparing).
+6. Stock SD re-flash (step C) works again only while stock firmware runs.
 
 ---
 

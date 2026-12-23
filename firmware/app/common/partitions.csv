@@ -3,9 +3,8 @@
 # "easyflash" entry: the SDK's key/value store must stay out of the user-data
 # partition (SPEC-010-R002/R003).  build.sh copies this file to the project's
 # config/bk7256/bk7256_partitions.csv, which the SDK prefers over the board default.
-# The bin size whose type is code occupies more space in flash,,,,,
-# The occupied space is: bin size*34/32(and 68K aligned),,,,,
-# Name,Offset,Size,Type,Read,Write
+# Columns: name, offset (empty = directly after the previous entry), size, type, read, write.
+# Code partitions hold 34-byte CRC blocks (SPEC-010 section 2), so an image takes 34/32 of its size.
 bootloader,,68K,code,TRUE,FALSE
 app,,1836K,code,TRUE,FALSE
 app1,,476K,code,TRUE,FALSE

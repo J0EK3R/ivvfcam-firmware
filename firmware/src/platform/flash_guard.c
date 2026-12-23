@@ -1,14 +1,16 @@
 /*
- * flash_guard.c - refuses every SDK flash write/erase (SPEC-010-R002/R003).
+ * flash_guard.c - refuses SDK flash data writes and erases (SPEC-010-R002/R003).
  *
  * Linked with -Wl,--wrap=<name> for each function below (list: guard_symbols.txt).  Each wrapper only
  * logs "FLASH-GUARD blocked ..." and returns a generic failure (-1, the SDK's
  * BK_FAIL).  No SDK header is included: argument types are plain integers,
  * which matches the SDK prototypes (bk_partition_t is an enum = int).
  *
- * Not blocked on purpose: reads, and the status-register accesses the SDK's
- * own flash driver start-up performs for quad mode / protection (they are not
- * data writes); this is documented in firmware/README.md.
+ * NOT blocked: reads, and writes of the flash chip's status register (protection bits,
+ * quad-enable bit) by the SDK flash driver.  They happen on three paths: the driver init
+ * (protect type, line mode), the PHY adapter table of the prebuilt Wi-Fi/RF library (switch
+ * protection off / on around calibration saves) and the power-save suspend/resume.  These bits
+ * are non-volatile; see firmware/README.md "Flash write policy".
  */
 #include <stdint.h>
 

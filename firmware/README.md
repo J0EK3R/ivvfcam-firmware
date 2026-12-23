@@ -32,7 +32,7 @@ bash tools/check-cleanroom.sh
 ```
 
 `build.sh` fails (never skips) if a host test, the cleanroom check, the SDK build or
-`tools/check-image.py` fails. Build time is about 1.5 minutes per image.
+`tools/check-image.py` fails. One image takes about 1.5 to 2.5 minutes; `build.sh all --clean --repro` (four SDK builds) took about 8 minutes.
 
 ### What is pinned ([`sdk.lock`](sdk.lock))
 
@@ -54,17 +54,26 @@ tool can, but not proven on hardware**:
    The SDK's own toolchain-version comparison is skipped with its documented switch
    `APP_VERSION=test`. `compat/` supplies the pieces the new libc lacks (`__ctype_ptr__`
    table, `memcpy_ss`, CSR intrinsic header).
-2. **`__global_pointer$ = 0`**: the Andes linker defined it implicitly. `check-image.py` proves
-   that the final code has no gp-relative access at all, so the value is never used.
+2. **`__global_pointer$ = 0`**: the Andes linker defined it implicitly. `check-image.py` finds no
+   gp-relative access in all instructions the toolchain can decode (the start-up code only sets gp).
+   **8181 Andes-specific instruction words (opcode 0x5b, shown as `.insn`) in the prebuilt libraries
+   cannot be decoded**; they are counted, not checked, so the workaround is not proven for them (a
+   problem is unlikely: such implicit-gp forms normally come from the Andes linker, not from archives).
 3. **CSR numbers**: `compat/nds_intrinsic.h` carries Andes custom CSR numbers that are not
-   verified. `check-image.py` proves that the linked code uses only standard user-level CSRs,
-   so they are never used.
+   verified. `check-image.py` finds only standard user-level CSRs in all decodable `csr*`
+   instructions, so they are not used there; the same blind spot for custom opcodes applies.
 4. **`-Werror` off** (newer GCC warns more than the SDK expects); no SDK source is patched.
 5. SDK defaults for country, channel and power save (Q-0009) in image B.
+6. Image B mounts the SD card with the SDK default SDIO pins of the BK7256. If the camera's socket uses
+   other pins, those pins are driven as SDIO outputs (low risk, unknown).
 
 ## Flash write policy (SPEC-010-R002/R003)
 
-The images must not write any flash. Mechanisms, all visible in `out/<image>/CHECK.txt`:
+Watchdog: the SDK starts the interrupt watchdog (8 s) and the task watchdog (16 s) and feeds both; it is not
+disabled. A hung start-up therefore shows as a reset loop every 8-16 s.
+
+
+The images must not write or erase any flash DATA; they do not refuse status-register writes (below). Mechanisms, all visible in `out/<image>/CHECK.txt`:
 
 - Linker `--wrap` redirects `bk_flash_write_bytes`, `bk_flash_erase_sector`,
   `bk_flash_erase_block`, `bk_spec_flash_write_bytes`, `bk_flash_partition_write` (list:
@@ -79,8 +88,19 @@ The images must not write any flash. Mechanisms, all visible in `out/<image>/CHE
   Observed callers of the wrappers: `save_net_info` and `sync_base_mac_record` (SDK network
   parameter storage) and `http_flash_wr`; all of them are refused, which can only matter if the SDK
   start-up waits for a successful write (watch for `FLASH-GUARD` lines, step E).
-- Not blocked, on purpose: reading, and the flash chip's status-register accesses that the SDK
-  flash driver performs at start-up (quad-enable / protection bits). The reference firmware does the same.
+- **NOT blocked: writes of the flash chip's status register** (non-volatile protection bits and the
+  quad-enable bit). The SDK flash driver does them on three paths (same in both images):
+  1. driver init: `bk_flash_driver_init` sets the protection type (`unprotect last block`) and
+     `bk_flash_set_line_mode` sets the quad-enable bit (`CONFIG_FLASH_QUAD_ENABLE=y`); for an unknown
+     JEDEC id the SDK uses a generic table and writes the register anyway (the id is printed as `id=0x...`);
+  2. the PHY adapter table of the prebuilt Wi-Fi/RF library holds `protect none` / `unprotect last block`
+     entries (calibration save), so the chip can be switched to "protect none" at run time, and a power loss
+     before the restore leaves it so (the data write and erase entries of that table point to the refusing
+     wrappers);
+  3. flash power-save suspend/resume call `bk_flash_set_line_mode`.
+  Whether the reference firmware does the same is unknown (no spec in this repo says so). After a custom
+  image the protection bits can differ from the stock state: the wired tool must unprotect before writing.
+  `CHECK.txt` lists the callers of these paths as INFO lines.
 - SD card: image B mounts drive `1:` and opens `wifi.txt` with `FA_READ`; no FatFs function that
   creates, writes or deletes is linked (checked). FatFs itself is the SDK's read-write build.
 
@@ -94,13 +114,16 @@ listens there yet.
 ```
 out/<image>/
   ivvfcam-<image>-0.1.0-flash-0x011000.bin   wired image: 34-byte CRC blocks, write at physical 0x011000
-  upk/upd_pk0.bin                            SD route: RBL package, leading word 20 20 80 0c
-  ivvfcam-<image>-0.1.0-sd.bin               same bytes, versioned name
+  ivvfcam-<image>-0.1.0-sd.bin               SD route: RBL package, leading word 20 20 80 0c, NEUTRAL name
   ivvfcam-<image>-0.1.0-canonical.bin        RBL with leading word "RBL\0" (experiment only)
   raw.bin, app.elf, app.map                  logical image (link address 0x10000), debug files
   flash-layout.txt BUILDINFO.txt CHECK.txt SHA256SUMS buildcfg/
 out/SHA256SUMS
 ```
+
+The build never creates `upk/` or `upd_pk0.bin`: the stock updater applies such a file as is (no version or
+signature check). `check-image.py` fails if one appears. The user renames the SD package only in runbook
+step E2, after its safety checks.
 
 `SHA256SUMS` is checked by `sha256sum -c`. The wired file is exactly the SDK's own CRC-block bytes of
 the application (cut out of its `all-app` output); `make-wired.py` asserts that our own `blocks.py`
