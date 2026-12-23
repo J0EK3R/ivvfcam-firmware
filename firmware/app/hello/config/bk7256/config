@@ -3,6 +3,6 @@
 # project into the SDK checkout, so no absolute path is stored here.
 #
 # SPEC-010-R003: no key/value store, no flash writes in stage 1.
-# CONFIG_EASY_FLASH=n
+CONFIG_EASY_FLASH=n
 
 CONFIG_FREERTOS_TRACE=y

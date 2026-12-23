@@ -1,0 +1,10 @@
+# SDK symbols redirected to __wrap_<name> in flash_guard.c (linker --wrap).
+# One symbol per line; "#" starts a comment.  Single source of truth: read by
+# app/*/main/CMakeLists.txt (link options) and tools/check-image.py (verifies
+# the final ELF).  SPEC-010-R002/R003 (no flash writes), R005 (CPU1 not started).
+bk_flash_write_bytes
+bk_flash_erase_sector
+bk_flash_erase_block
+bk_spec_flash_write_bytes
+bk_flash_partition_write
+start_cpu1_core

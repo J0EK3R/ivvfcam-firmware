@@ -7,6 +7,7 @@
 #   * adds the architecture the Andes toolchain defaults to (rv32imac, ilp32),
 #   * adds -isystem <compat> (nds_intrinsic.h replacement),
 #   * adds "-include time.h" for C compiles (older newlib exported time_t),
+#   * pins __DATE__/__TIME__ when IVVFCAM_BUILD_DATE/_TIME are set (reproducible builds),
 #   * turns warnings into non-errors (newer GCC is stricter than the SDK's -Werror),
 #   * at link time adds the compat objects (memcpy_ss, __ctype_ptr__) and defines
 #     __global_pointer$ (the Andes linker did that implicitly; gp relaxation is off).
@@ -20,6 +21,10 @@ for a in "$@"; do
   esac
 done
 pre=(); [ $link = 0 ] && [ $asm = 0 ] && pre=(-include time.h)
+# Reproducible builds: when build.sh exports a fixed date/time (derived from the commit time),
+# __DATE__ and __TIME__ expand to it instead of the wall clock.
+[ $link = 0 ] && [ -n "${IVVFCAM_BUILD_DATE:-}" ] && \
+  pre+=(-Wno-builtin-macro-redefined "-D__DATE__=\"$IVVFCAM_BUILD_DATE\"" "-D__TIME__=\"$IVVFCAM_BUILD_TIME\"")
 extra=()
 [ $link = 1 ] && extra=(@SHIM_DIR@/memcpy_ss.o @SHIM_DIR@/ctype_compat.o
                         '-Wl,--defsym,__global_pointer$=0' -Wl,--no-relax-gp)

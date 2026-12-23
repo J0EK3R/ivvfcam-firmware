@@ -11,10 +11,10 @@ set(srcs
 set(incs . ${fw}/src/platform ${fw}/src/version $ENV{IVVFCAM_GEN_DIR})
 armino_component_register(SRCS "${srcs}" INCLUDE_DIRS "${incs}")
 
-# Flash write guard (SPEC-010-R002/R003): redirect the SDK flash write/erase
-# entry points to the refusing wrappers in flash_guard.c.  Keep this list equal
-# to FLASH_GUARD_WRAPPED in flash_guard.h (check-image.py verifies the link).
-foreach(sym bk_flash_write_bytes bk_flash_erase_sector bk_flash_erase_block
-            bk_spec_flash_write_bytes bk_flash_partition_write)
+# Flash write guard + CPU1 guard (SPEC-010-R002/R003/R005): redirect the listed SDK
+# entry points to the refusing wrappers in flash_guard.c.  The list lives in
+# guard_symbols.txt (check-image.py verifies the linked ELF against it).
+file(STRINGS ${fw}/src/platform/guard_symbols.txt guard_lines REGEX "^[a-z_0-9]+$")
+foreach(sym ${guard_lines})
     target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=${sym}")
 endforeach()

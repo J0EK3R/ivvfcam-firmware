@@ -1,7 +1,7 @@
 /*
  * flash_guard.c - refuses every SDK flash write/erase (SPEC-010-R002/R003).
  *
- * Linked with -Wl,--wrap=<name> for each function below.  Each wrapper only
+ * Linked with -Wl,--wrap=<name> for each function below (list: guard_symbols.txt).  Each wrapper only
  * logs "FLASH-GUARD blocked ..." and returns a generic failure (-1, the SDK's
  * BK_FAIL).  No SDK header is included: argument types are plain integers,
  * which matches the SDK prototypes (bk_partition_t is an enum = int).
@@ -12,7 +12,6 @@
  */
 #include <stdint.h>
 
-#include "flash_guard.h"
 #include "platform_console.h"
 
 #define GUARD_FAIL (-1)   /* SDK BK_FAIL */
@@ -56,4 +55,12 @@ int __wrap_bk_flash_partition_write(int partition, const uint8_t *buf, uint32_t 
 	platform_console_printf("FLASH-GUARD blocked partition-write part=%d off=0x%x len=%u\r\n",
 				partition, (unsigned)offset, (unsigned)len);
 	return GUARD_FAIL;
+}
+
+/* start_cpu1_core(): the SDK power manager calls this when a CPU1-side module is
+ * powered on.  Image A/B never need CPU1 (SPEC-010-R005); the CPU1 code that may
+ * still sit in flash belongs to the old firmware, so it is not started. */
+void __wrap_start_cpu1_core(void)
+{
+	platform_console_printf("CPU1-GUARD: start_cpu1_core refused\r\n");
 }
