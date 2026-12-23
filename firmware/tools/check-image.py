@@ -18,6 +18,8 @@ Checks (numbers follow the plan):
   5  flash write policy: every guarded SDK symbol (guard_symbols.txt) has a __wrap_ definition in
      the ELF, and the real flash write/erase functions are only reachable through guarded entry
      points (call-site scan of the disassembly + scan of the image for pointers to them)
+  8  toolchain workaround assumptions visible in the code: no gp-relative access (gp = 0 link
+     workaround), only standard user-level CSRs (Andes custom CSR numbers are unverified)
   7  SHA256SUMS matches the files
 
 Usage: python3 -I check-image.py OUT_IMAGE_DIR [--tools-dir DIR_WITH_riscv32-elf-nm_etc]
@@ -305,6 +307,37 @@ def check_guard(rep, d, tools_dir, raw):
         rep.ok("no data pointer to a real flash writer or start_cpu1_core in the image")
 
 
+# CSRs the linked code may touch: the standard user-level trap CSRs only.  Andes custom CSRs
+# (cache control etc.) would show up as numbers and are not accepted: their numbers in
+# compat/nds_intrinsic.h are not verified on hardware, so the image must not depend on them.
+ALLOWED_CSRS = {"ustatus", "uie", "utvec", "uscratch", "uepc", "ucause", "utval", "uip"}
+
+
+def check_toolchain_assumptions(rep, d):
+    """Check 8: two assumptions of the public toolchain workaround are visible in the code."""
+    gp_uses = 0
+    csrs = set()
+    csr_re = re.compile(r"\t(csr[a-z]+)\s+([^#\n]*)")
+    with open(os.path.join(d, "buildcfg", "app.lst"), encoding="utf-8", errors="replace") as f:
+        for line in f:
+            if "(gp)" in line:
+                gp_uses += 1
+            m = csr_re.search(line)
+            if m:
+                ops = [o.strip() for o in m.group(2).split(",")]
+                # csrr rd,csr | csrw csr,rs | csrrX rd,csr,rs | csrrXi rd,csr,imm
+                csrs.add(ops[1] if m.group(1) == "csrr" or len(ops) == 3 else ops[0])
+    if gp_uses == 0:
+        rep.ok("no gp-relative access in the image (the gp = 0 link workaround is harmless)")
+    else:
+        rep.fail("%d gp-relative accesses: __global_pointer$ = 0 workaround is not safe" % gp_uses)
+    unknown = sorted(csrs - ALLOWED_CSRS)
+    if unknown:
+        rep.fail("CSR accesses outside the standard user-level set: %s" % ", ".join(unknown))
+    else:
+        rep.ok("CSR accesses are only standard user-level CSRs (%s)" % ", ".join(sorted(csrs)))
+
+
 def check_sums(rep, d):
     """Check 7: SHA256SUMS matches the files."""
     bad = 0
@@ -336,6 +369,7 @@ def main(argv=None):
     check_packages(rep, d, img, version, raw)
     check_partitions(rep, d)
     check_guard(rep, d, a.tools_dir, raw)
+    check_toolchain_assumptions(rep, d)
     check_sums(rep, d)
     rep.info("result: %s" % ("FAILED" if rep.failed else "all checks passed"))
     with open(os.path.join(d, "CHECK.txt"), "w", encoding="utf-8") as f:
