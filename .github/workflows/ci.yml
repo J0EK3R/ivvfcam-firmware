@@ -1,0 +1,19 @@
+# CI: clean-room check and host tests only (no SDK build, too big for CI).
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  cleanroom:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/check-cleanroom.sh
+  host-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python host tests
+        run: python3 -I -m unittest discover -s firmware/tools/tests -v
