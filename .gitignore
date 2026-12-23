@@ -44,3 +44,6 @@ backups/
 
 # Note: *.hex is intentionally NOT ignored - specs/vectors/*.hex are
 # text golden vectors (annotated hex), not binaries.
+
+# Python bytecode.
+__pycache__/

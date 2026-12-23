@@ -1,15 +1,43 @@
-# sdk.lock - pinned external SDK and toolchain coordinates.
+# sdk.lock - pinned external SDK and toolchain (plain "key = value", "#" comments).
+# Parsed with sed by setup-sdk.sh and build.sh (never sourced).  "~" = $HOME.
 #
-# EVERY value below is an UNVERIFIED PLACEHOLDER (TBD). The first developer step
-# is to confirm them from PUBLIC Beken documentation only, then replace TBD.
-# The SDK is checked out OUTSIDE this repository (never vendored here).
+# The vendor download host (dl.bekencorp.com) is blocked by a firewall (HTTP 468);
+# nothing in this repo fetches from it and nothing works around the block.
 
-sdk_name        = Beken Armino SDK            # TBD: confirm exact public name
-sdk_target      = bk7256                      # TBD: confirm target identifier
-sdk_repo_url    = TBD                         # TBD-unverified: public repository URL
-sdk_tag_or_sha  = TBD                         # TBD-unverified: pinned tag or commit
-sdk_checkout    = ~/sdk/armino-<tag>/         # local path outside the repo
-toolchain       = RISC-V bare-metal GCC       # TBD-unverified: package name
-toolchain_ver   = TBD                         # TBD-unverified: version required by SDK
-toolchain_dir   = ~/toolchains/<name>-<version>/
-host_os         = Linux (Debian/Ubuntu-like)  # TBD: confirm SDK host support
+sdk_repo_url   = https://github.com/bekencorp/bk_idk
+sdk_tag        = v2.0.1.19
+sdk_sha        = a945e14a505ee5666424e13aac9596ad3c482a0b
+sdk_checkout   = ~/sdk/bk_idk-v2.0.1.19
+sdk_target     = bk7256
+sdk_submodules = none
+sdk_venv       = ~/sdk/venv
+sdk_python_pkgs = click setuptools<70 pyyaml pyparsing future
+
+# Toolchain: public xPack GNU RISC-V Embedded GCC (bare metal, newlib).
+toolchain_name    = riscv-none-elf-gcc
+toolchain_version = 13.4.0-1
+toolchain_url     = https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v13.4.0-1/xpack-riscv-none-elf-gcc-13.4.0-1-linux-x64.tar.gz
+toolchain_sha256  = 2f669492e131906f21641de3ed5cb808d17eff2716b551c73651fe6650565a5f
+toolchain_dir     = ~/toolchains/riscv-none-elf-gcc-13.4.0-1
+toolchain_shim    = ~/toolchains/shim-riscv32-elf
+toolchain_prefix  = riscv32-elf-
+toolchain_cflags_extra = -Wno-error
+
+# Host tools used by the SDK build (found on PATH or in these directories).
+host_cmake_dir = ~/.espressif/tools/cmake/3.30.2/bin
+host_ninja_dir = ~/.espressif/tools/ninja/1.12.1
+
+# Notes (decision log).
+# note1: the SDK names the Andes nds32le-elf-mculib-v5 GCC 10.4.0 (download host
+#        blocked). Andes publishes no toolchain release on GitHub (checked: no
+#        releases in andestech/*), so candidate 2 was used: xPack 13.4.0.
+# note2: differences bridged by tools/shim (see riscv32-elf-gcc.in) and
+#        firmware/compat: Andes-only flags, nds_intrinsic.h (CSR intrinsics and
+#        CSR numbers), memcpy_ss, __ctype_ptr__, __global_pointer$, time_t, -Werror.
+# note3: the SDK verifies the toolchain version string against the prebuilt
+#        libraries (components/bk_libs/.../toolchain_version.txt); the SDK's own
+#        documented switch APP_VERSION=test skips only that comparison.  Prebuilt
+#        blobs were built with the Andes compiler: ABI (ilp32, rv32imac) matches
+#        but this is UNVERIFIED ON HARDWARE.
+# note4: CRC-16 byte order of the 34-byte blocks pinned from the SDK output:
+#        big endian, init 0xFFFF, poly 0x8005 (blocks.py CRC_BYTE_ORDER).

@@ -1,0 +1,28 @@
+#!/bin/bash
+# Compiler shim (generated from tools/shim/riscv32-elf-gcc.in by setup-sdk.sh).
+#
+# The Beken SDK expects the Andes "riscv32-elf-gcc".  This script maps it to
+# the public xPack "riscv-none-elf-gcc" and bridges the differences:
+#   * drops the Andes-only options -matomic and -mno-riscv-iprintf,
+#   * adds the architecture the Andes toolchain defaults to (rv32imac, ilp32),
+#   * adds -isystem <compat> (nds_intrinsic.h replacement),
+#   * adds "-include time.h" for C compiles (older newlib exported time_t),
+#   * turns warnings into non-errors (newer GCC is stricter than the SDK's -Werror),
+#   * at link time adds the compat objects (memcpy_ss, __ctype_ptr__) and defines
+#     __global_pointer$ (the Andes linker did that implicitly; gp relaxation is off).
+args=(); link=1; asm=0
+for a in "$@"; do
+  case "$a" in
+    -matomic|-mno-riscv-iprintf) ;;                       # Andes only
+    -c|-E|-S) link=0; args+=("$a") ;;
+    *.S|*.s) asm=1; args+=("$a") ;;
+    *) args+=("$a") ;;
+  esac
+done
+pre=(); [ $link = 0 ] && [ $asm = 0 ] && pre=(-include time.h)
+extra=()
+[ $link = 1 ] && extra=(@SHIM_DIR@/memcpy_ss.o @SHIM_DIR@/ctype_compat.o
+                        '-Wl,--defsym,__global_pointer$=0' -Wl,--no-relax-gp)
+exec @TOOLCHAIN_DIR@/bin/riscv-none-elf-@DRIVER@ -isystem @COMPAT_DIR@ \
+     -march=rv32imac_zicsr_zifencei -mabi=ilp32 \
+     "${pre[@]}" "${args[@]}" "${extra[@]}" -Wno-error
