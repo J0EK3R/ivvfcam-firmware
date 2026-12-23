@@ -42,6 +42,7 @@ and `specs/` pages, then summarises in the question file and sets the status to
 | [Q-0020](Q-0020-update-triggers-authenticity.md) | Online trigger, chunked push, update authenticity scheme | needs-hardware | SPEC-007 (R009, R010, R014) |
 | [Q-0021](Q-0021-power-fail-apply.md) | Bootloader apply power-fail semantics | needs-hardware | SPEC-007 |
 | [Q-0022](Q-0022-ap-provisioning.md) | AP-mode provisioning network parameters | answered | SPEC-009 |
+| [Q-0023](Q-0023-first-image-hardware-unknowns.md) | Hardware facts the first built images depend on | needs-hardware | SPEC-010, SPEC-009 |
 
 Statuses: `open` (awaiting answer), `answered` (resolved, spec updated),
 `partially-answered` (spec updated; a stated remainder needs hardware),
